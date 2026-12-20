@@ -1,0 +1,199 @@
+---
+import Base from '../layouts/Base.astro';
+
+const stats = [
+  { value: '8', unit: 'clusters', note: 'Kubernetes platform built from zero' },
+  { value: '11/11', unit: 'scenarios', note: 'production DR test, live users' },
+  { value: '134', unit: 'PRs', note: 'merged across 16 repos in 6 months' },
+];
+
+// Destinations on the map. `online: false` means not built yet (milestone M2+).
+const destinations = [
+  { id: '01', name: 'Dossier', kind: 'About', online: false },
+  { id: '02', name: 'Loadout', kind: 'Projects', online: false },
+  { id: '03', name: 'Field Reports', kind: 'Case studies', online: false },
+  { id: '04', name: 'Codex', kind: 'Writing', online: false },
+  { id: '05', name: 'Relay', kind: 'GitHub', online: true, href: 'https://github.com/mandiequalsnull' },
+  { id: '06', name: 'Beacon', kind: 'LinkedIn', online: true, href: 'https://www.linkedin.com/in/armando-vila-a7b94a12a/' },
+];
+---
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="sun" aria-hidden="true"></div>
+    <svg class="horizon" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 230 C 220 180, 380 250, 620 205 S 1040 170, 1440 215 L1440 320 L0 320 Z" fill="#1f2a44" />
+      <path d="M0 265 C 260 225, 520 290, 820 250 S 1220 235, 1440 260 L1440 320 L0 320 Z" fill="#141b2d" />
+      <path d="M0 295 C 300 270, 640 310, 980 285 S 1300 285, 1440 292 L1440 320 L0 320 Z" fill="#0e1320" />
+    </svg>
+
+    <div class="wrap hero-inner">
+      <p class="label">Platform &amp; SRE Engineer &middot; Puerto Rico</p>
+      <h1 id="hero-title">Armando Vila</h1>
+      <p class="lede">
+        I build Kubernetes platforms, on-prem and in the cloud, and I run them in production.
+        Most of my work is making sure things keep running, and that they come back when they don't.
+      </p>
+
+      <ul class="stats" aria-label="Highlights">
+        {stats.map((s) => (
+          <li class="frame">
+            <span class="value">{s.value}</span>
+            <span class="label">{s.unit}</span>
+            <span class="note">{s.note}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="destinations" class="wrap map" aria-labelledby="map-title">
+    <div class="map-head">
+      <h2 id="map-title">Destinations</h2>
+      <p class="label">{destinations.filter((d) => d.online).length} of {destinations.length} online</p>
+    </div>
+
+    <ol class="nodes">
+      {destinations.map((d) => (
+        <li class:list={['node', { offline: !d.online }]}>
+          {d.online ? (
+            <a href={d.href} class="node-link">
+              <span class="diamond" aria-hidden="true"></span>
+              <span class="label">{d.id} / {d.kind}</span>
+              <span class="node-name">{d.name}</span>
+              <span class="status">Online</span>
+            </a>
+          ) : (
+            <div class="node-link" aria-disabled="true">
+              <span class="diamond" aria-hidden="true"></span>
+              <span class="label">{d.id} / {d.kind}</span>
+              <span class="node-name">{d.name}</span>
+              <span class="status">Coming online</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: 6rem 9rem;
+  }
+  .sun {
+    position: absolute;
+    z-index: 0;
+    right: 12%;
+    bottom: 22%;
+    width: clamp(9rem, 18vw, 15rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgb(224 122 46 / 0.85), rgb(224 122 46 / 0) 85%);
+    opacity: 0.6;
+  }
+  @media (max-width: 640px) {
+    .sun { right: -3rem; bottom: 30%; opacity: 0.35; }
+  }
+  .horizon {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 55%;
+    z-index: 0;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    margin: 0.5rem 0 1.25rem;
+    color: var(--bone);
+  }
+  .lede {
+    max-width: 38rem;
+    font-size: 1.15rem;
+    color: var(--bone-dim);
+    margin: 0 0 2.5rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 52rem;
+  }
+  .stats li { display: grid; gap: 0.15rem; align-content: start; }
+  .value {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--spice);
+  }
+  .note { font-size: 0.9rem; color: var(--bone-dim); }
+
+  .map { padding-block: 3rem; }
+  .map-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2rem;
+  }
+  .map-head h2 { font-size: 1.4rem; margin: 0 0 0.75rem; }
+  .nodes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (min-width: 640px) { .nodes { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .nodes { grid-template-columns: repeat(3, 1fr); } }
+  .node { background: var(--night); }
+  .node-link {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    height: 100%;
+    text-decoration: none;
+    color: var(--bone);
+    transition: background 0.2s ease;
+  }
+  a.node-link:hover { background: var(--night-2); }
+  a.node-link:hover .diamond { background: var(--hud); }
+  .diamond {
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    border: 1.5px solid var(--hud);
+    margin-bottom: 0.5rem;
+    transition: background 0.2s ease;
+  }
+  .node-name {
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .status {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--hud);
+  }
+  .offline { color: var(--bone-dim); }
+  .offline .node-link { color: var(--bone-dim); }
+  .offline .diamond { border-color: var(--bone-dim); }
+  .offline .status { color: var(--dune); }
+</style>

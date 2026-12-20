@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Armando Vila | Platform & SRE Engineer',
+  description = 'Platform and SRE engineer. Kubernetes, GitOps, disaster recovery and reliability.',
+} = Astro.props;
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/#destinations', label: 'Map' },
+  { href: 'https://github.com/mandiequalsnull', label: 'GitHub' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#0e1320" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="mark" href="/" aria-label="Armando Vila, home">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M11 1 L21 11 L11 21 L1 11 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M11 6 L16 11 L11 16 L6 11 Z" fill="currentColor" />
+        </svg>
+        <span class="label">A. Vila</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li><a class="label" href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="wrap foot">
+      <span class="label">Signal origin: Puerto Rico</span>
+      <span class="small">Built with Astro. Fonts under the SIL Open Font License.</span>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--spice);
+    text-decoration: none;
+  }
+  nav ul {
+    display: flex;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a { text-decoration: none; color: var(--bone-dim); }
+  nav a:hover { color: var(--hud); }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 2rem;
+    margin-top: 4rem;
+    border-top: 1px solid var(--line);
+  }
+  .small { font-size: 0.85rem; color: var(--bone-dim); }
+</style>
