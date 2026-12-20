@@ -12,9 +12,9 @@ const {
 } = Astro.props;
 
 const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/#destinations', label: 'Map' },
-  { href: 'https://github.com/mandiequalsnull', label: 'GitHub' },
+  { href: '/#journey', label: 'Journey' },
+  { href: '/#now', label: 'Now' },
+  { href: '/#contact', label: 'Contact' },
 ];
 ---
 <!doctype html>
@@ -53,15 +53,20 @@ const nav = [
       <slot />
     </main>
 
-    <footer class="wrap foot">
+    <footer class="foot"><div class="wrap foot-inner">
       <span class="label">Signal origin: Puerto Rico</span>
       <span class="small">Built with Astro. Fonts under the SIL Open Font License.</span>
-    </footer>
+    </div></footer>
   </body>
 </html>
 
 <style>
   .top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -84,14 +89,13 @@ const nav = [
   }
   nav a { text-decoration: none; color: var(--bone-dim); }
   nav a:hover { color: var(--hud); }
-  .foot {
+  .foot { background: #17120d; border-top: 1px solid rgb(217 185 138 / 0.2); }
+  .foot-inner {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem;
     padding-block: 2rem;
-    margin-top: 4rem;
-    border-top: 1px solid var(--line);
   }
   .small { font-size: 0.85rem; color: var(--bone-dim); }
 </style>

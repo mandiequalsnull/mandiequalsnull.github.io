@@ -1,39 +1,59 @@
 ---
 import Base from '../layouts/Base.astro';
 
+// Deterministic star field, generated at build time (no client JS).
+function stars(count: number, w: number, h: number, seed: number) {
+  let s = seed;
+  const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: count }, () => ({
+    x: +(rand() * w).toFixed(1),
+    y: +(rand() * h).toFixed(1),
+    r: +(rand() * 1.2 + 0.2).toFixed(2),
+    o: +(rand() * 0.6 + 0.3).toFixed(2),
+  }));
+}
+const starfield = stars(220, 1440, 1600, 7);
+const sparseStars = stars(60, 1440, 900, 11);
+
 const stats = [
-  { value: '8', unit: 'clusters', note: 'Kubernetes platform built from zero' },
-  { value: '11/11', unit: 'scenarios', note: 'production DR test, live users' },
-  { value: '134', unit: 'PRs', note: 'merged across 16 repos in 6 months' },
+  { value: '8', unit: 'clusters', note: 'on-prem Kubernetes platform, built from zero' },
+  { value: '11/11', unit: 'scenarios', note: 'production DR test with live users' },
+  { value: '6+', unit: 'years', note: 'healthcare, space, supply chain' },
 ];
 
-// Destinations on the map. `online: false` means not built yet (milestone M2+).
-const destinations = [
-  { id: '01', name: 'Dossier', kind: 'About', online: false },
-  { id: '02', name: 'Loadout', kind: 'Projects', online: false },
-  { id: '03', name: 'Field Reports', kind: 'Case studies', online: false },
-  { id: '04', name: 'Codex', kind: 'Writing', online: false },
-  { id: '05', name: 'Relay', kind: 'GitHub', online: true, href: 'https://github.com/mandiequalsnull' },
-  { id: '06', name: 'Beacon', kind: 'LinkedIn', online: true, href: 'https://www.linkedin.com/in/armando-vila-a7b94a12a/' },
+const now = [
+  { name: 'This site', note: 'Astro, plain CSS, deployed by GitHub Actions. You are on it.', status: 'Online' },
+  { name: 'Homelab DR drill', note: 'Two small Kubernetes clusters, GitOps, and a scripted failover that measures itself.', status: 'Planned' },
+  { name: 'A desert rogue-lite', note: 'Learning game dev in Godot. Small scope, original world.', status: 'Planned' },
 ];
 ---
 <Base>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="sun" aria-hidden="true"></div>
-    <svg class="horizon" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 230 C 220 180, 380 250, 620 205 S 1040 170, 1440 215 L1440 320 L0 320 Z" fill="#1f2a44" />
-      <path d="M0 265 C 260 225, 520 290, 820 250 S 1220 235, 1440 260 L1440 320 L0 320 Z" fill="#141b2d" />
-      <path d="M0 295 C 300 270, 640 310, 980 285 S 1300 285, 1440 292 L1440 320 L0 320 Z" fill="#0e1320" />
-    </svg>
+  <aside class="hud" aria-hidden="true">
+    <span class="label">Altitude</span>
+    <span class="alt"><span id="alt">0</span> km</span>
+    <span class="phase" id="phase">Ground</span>
+    <span class="track"><span class="pip" id="pip"></span></span>
+  </aside>
 
+  <!-- 00 / HORIZON -->
+  <section class="hero" data-alt="0" data-phase="Ground" aria-labelledby="hero-title">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="dust" aria-hidden="true">
+      {Array.from({ length: 14 }, (_, i) => <span style={`--i:${i}`}></span>)}
+    </div>
+    <svg class="dunes" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 230 C 220 170, 400 260, 640 210 S 1060 160, 1440 220 L1440 360 L0 360 Z" fill="#2a2a44" />
+      <path d="M0 270 C 300 220, 560 300, 860 255 S 1250 240, 1440 270 L1440 360 L0 360 Z" fill="#3b2a1e" />
+      <path d="M0 310 C 320 280, 700 330, 1000 300 S 1320 300, 1440 310 L1440 360 L0 360 Z" fill="#17120d" />
+    </svg>
     <div class="wrap hero-inner">
       <p class="label">Platform &amp; SRE Engineer &middot; Puerto Rico</p>
       <h1 id="hero-title">Armando Vila</h1>
       <p class="lede">
-        I build Kubernetes platforms, on-prem and in the cloud, and I run them in production.
-        Most of my work is making sure things keep running, and that they come back when they don't.
+        I started out writing software for a healthcare company in Minnesota, spent a few years
+        on space programs, and now I run Kubernetes infrastructure from Puerto Rico.
+        This page is that trip, ground to orbit and back.
       </p>
-
       <ul class="stats" aria-label="Highlights">
         {stats.map((s) => (
           <li class="frame">
@@ -43,157 +63,445 @@ const destinations = [
           </li>
         ))}
       </ul>
+      <a class="cue label" href="#journey">Begin ascent &darr;</a>
     </div>
   </section>
 
-  <section id="destinations" class="wrap map" aria-labelledby="map-title">
-    <div class="map-head">
-      <h2 id="map-title">Destinations</h2>
-      <p class="label">{destinations.filter((d) => d.online).length} of {destinations.length} online</p>
-    </div>
-
-    <ol class="nodes">
-      {destinations.map((d) => (
-        <li class:list={['node', { offline: !d.online }]}>
-          {d.online ? (
-            <a href={d.href} class="node-link">
-              <span class="diamond" aria-hidden="true"></span>
-              <span class="label">{d.id} / {d.kind}</span>
-              <span class="node-name">{d.name}</span>
-              <span class="status">Online</span>
-            </a>
-          ) : (
-            <div class="node-link" aria-disabled="true">
-              <span class="diamond" aria-hidden="true"></span>
-              <span class="label">{d.id} / {d.kind}</span>
-              <span class="node-name">{d.name}</span>
-              <span class="status">Coming online</span>
-            </div>
-          )}
+  <!-- 01 / GROUND -->
+  <section id="journey" class="ground" data-alt="0" data-phase="Ground" aria-labelledby="ch1">
+    <div class="wrap chapter">
+      <header class="ch-head">
+        <span class="label">Chapter 01 &middot; Ground</span>
+        <h2 id="ch1">Learning to build</h2>
+      </header>
+      <ol class="log">
+        <li class="entry frame">
+          <span class="when label">2018 &ndash; 2020 &middot; Iowa</span>
+          <h3>Iowa State University</h3>
+          <p class="role">B.S. Software Engineering</p>
+          <p>
+            Worked as a student web developer through school, and spent a summer at Buildertrend
+            building a mobile form builder so construction managers could do contracts and paperwork
+            from the job site instead of driving back to the office.
+          </p>
+          <p class="tags">Swift &middot; Android &middot; C# / .NET &middot; JavaScript</p>
         </li>
-      ))}
-    </ol>
+        <li class="entry frame">
+          <span class="when label">2020 &ndash; 2023 &middot; Minnesota</span>
+          <h3>Optum</h3>
+          <p class="role">Software Engineer</p>
+          <p>
+            My first full-time job, and where I found out I liked the infrastructure side more than the
+            app side. I owned on-call for data platforms our customers depended on, and wrote a Python job
+            on Kubernetes that found every customer Kafka certificate, checked it, and renewed it before it
+            could expire and take something down.
+          </p>
+          <p class="tags">Kubernetes &middot; Kafka &middot; Python &middot; Terraform &middot; Azure &middot; React</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 02 / ASCENT -->
+  <section class="ascent" data-alt="120" data-phase="Ascent" aria-labelledby="ch2">
+    <svg class="field" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {sparseStars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#ede6d6" opacity={s.o * 0.6} />)}
+    </svg>
+    <div class="wrap chapter">
+      <header class="ch-head">
+        <span class="label">Chapter 02 &middot; Ascent</span>
+        <h2 id="ch2">Building for space</h2>
+      </header>
+      <ol class="log">
+        <li class="entry frame">
+          <span class="when label">2023 &ndash; 2025 &middot; Florida, then Colorado</span>
+          <h3>Northrop Grumman</h3>
+          <p class="role">DevOps / Cloud Engineer II &rarr; Principal Software Engineer</p>
+          <p>
+            Moved into DevOps full time. Built the CI/CD pipelines that took services from a commit to
+            production, set the team's standards for version control and releases, and deployed multi-tier
+            systems on Kubernetes with Helm and Ansible: MongoDB, Kafka, Zookeeper, and a geospatial map
+            server stack with its own tile caching.
+          </p>
+          <p class="tags">Kubernetes &middot; Helm &middot; Jenkins &middot; Ansible &middot; Docker &middot; GitLab</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 / ORBIT -->
+  <section class="orbit" data-alt="400" data-phase="Orbit" aria-labelledby="ch3">
+    <svg class="field" viewBox="0 0 1440 1600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {starfield.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#ede6d6" opacity={s.o} />)}
+    </svg>
+    <div class="planet" aria-hidden="true"></div>
+    <div class="wrap chapter">
+      <header class="ch-head">
+        <span class="label">Chapter 03 &middot; Orbit</span>
+        <h2 id="ch3">Highest point</h2>
+      </header>
+      <ol class="log">
+        <li class="entry frame">
+          <span class="when label">2025 &ndash; 2026 &middot; Colorado</span>
+          <h3>Lockheed Martin Space</h3>
+          <p class="role">Principal DevSecOps Engineer</p>
+          <p>
+            DevSecOps for space systems. Ran workloads on AWS (EC2, ECS) and Kubernetes across regions,
+            with everything provisioned through Terraform and Ansible, and security built into the pipeline
+            instead of bolted on at the end.
+          </p>
+          <p class="tags">AWS &middot; Kubernetes &middot; Argo CD &middot; Terraform &middot; Ansible &middot; Python</p>
+        </li>
+      </ol>
+      <p class="aside">
+        I liked the work. I also wanted to own a platform end to end, somewhere I could see the whole thing.
+        So I came back down.
+      </p>
+    </div>
+  </section>
+
+  <!-- 04 / RE-ENTRY + LANDING -->
+  <section class="reentry" data-alt="60" data-phase="Re-entry" aria-hidden="true">
+    <div class="plasma"></div>
+  </section>
+
+  <section class="landing" data-alt="0" data-phase="Landed" aria-labelledby="ch4">
+    <div class="moon" aria-hidden="true"></div>
+    <svg class="coast" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="150" width="1440" height="40" fill="#1f2a44" opacity="0.9" />
+      <path d="M0 175 C 260 150, 520 200, 760 170 S 1180 150, 1440 175 L1440 300 L0 300 Z" fill="#3b2a1e" />
+      <path d="M0 225 C 340 195, 700 245, 1040 215 S 1320 215, 1440 225 L1440 300 L0 300 Z" fill="#17120d" />
+    </svg>
+    <div class="wrap chapter">
+      <header class="ch-head">
+        <span class="label">Chapter 04 &middot; Landed</span>
+        <h2 id="ch4">Back on the ground</h2>
+      </header>
+      <ol class="log">
+        <li class="entry frame lit">
+          <span class="when label">2026 &ndash; now &middot; Puerto Rico</span>
+          <h3>Cencora</h3>
+          <p class="role">Platform &amp; SRE Engineer</p>
+          <p>
+            I run the on-prem Kubernetes infrastructure for a multi-tenant supply-chain platform, with Azure
+            as the failover region. When I got here it didn't exist yet. Now it's 8 clusters, all defined in Git.
+          </p>
+          <ul class="bullets">
+            <li>Built the on-prem platform from scratch: 8 Nutanix NKP clusters in active/active pairs, managed with Cluster API and Flux</li>
+            <li>Rolled out the security agents across the fleet and run the edge layer (CDN and WAF) in front of it</li>
+            <li>Set up the GitOps workflow the team ships with: 134 PRs merged across 16 repos in six months</li>
+            <li>Led our first production DR test, on-prem to Azure and back with live users. All 11 scenarios passed, and the data carry-back tool I wrote recovered every change with zero conflicts</li>
+            <li>Got rid of long-lived credentials, fixed alerts that were going nowhere, and chased a fleet-wide storage outage down to the firewall</li>
+          </ul>
+          <p class="tags">Nutanix NKP &middot; AKS &middot; Cluster API &middot; Flux &middot; Terraform &middot; Azure &middot; PostgreSQL &middot; New Relic</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 05 / NOW -->
+  <section id="now" class="now" data-alt="0" data-phase="Base camp" aria-labelledby="now-title">
+    <div class="wrap chapter">
+      <header class="ch-head">
+        <span class="label">Base camp</span>
+        <h2 id="now-title">What I'm building now</h2>
+      </header>
+      <ul class="nodes">
+        {now.map((n) => (
+          <li class:list={['node', { offline: n.status !== 'Online' }]}>
+            <span class="diamond" aria-hidden="true"></span>
+            <span class="node-name">{n.name}</span>
+            <span class="note">{n.note}</span>
+            <span class="status">{n.status}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div id="contact" class="beacon frame">
+        <span class="label">Beacon</span>
+        <p>Want to talk platforms, reliability, or Puerto Rico tech? Find me here.</p>
+        <p class="links">
+          <a href="https://www.linkedin.com/in/armando-vila-a7b94a12a/">LinkedIn</a>
+          <a href="https://github.com/mandiequalsnull">GitHub</a>
+        </p>
+      </div>
+    </div>
   </section>
 </Base>
 
+<script is:inline>
+  {
+    const secs = [...document.querySelectorAll('[data-alt]')];
+    const alt = document.getElementById('alt');
+    const phase = document.getElementById('phase');
+    const pip = document.getElementById('pip');
+    let shown = 0, target = 0, raf = 0;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tick = () => {
+      shown += (target - shown) * (still ? 1 : 0.12);
+      if (Math.abs(target - shown) < 0.5) shown = target;
+      alt.textContent = Math.round(shown);
+      if (shown !== target) raf = requestAnimationFrame(tick); else raf = 0;
+    };
+    const update = () => {
+      const mid = innerHeight / 2;
+      let cur = secs[0];
+      for (const s of secs) if (s.getBoundingClientRect().top <= mid) cur = s;
+      target = +cur.dataset.alt;
+      phase.textContent = cur.dataset.phase;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      pip.style.top = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
+
 <style>
-  .hero {
+  /* ---------- HUD ---------- */
+  .hud {
+    position: fixed;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    display: grid;
+    justify-items: end;
+    gap: 0.2rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    background: rgb(14 19 32 / 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .alt {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--spice);
+    font-variant-numeric: tabular-nums;
+  }
+  .phase {
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+  .track {
     position: relative;
-    overflow: hidden;
-    padding-block: 6rem 9rem;
+    width: 1px;
+    height: 7rem;
+    margin-top: 0.5rem;
+    background: var(--line);
+    justify-self: end;
+    margin-right: 0.3rem;
+  }
+  .pip {
+    position: absolute;
+    left: -4px;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--hud);
+    background: var(--night);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  @media (max-width: 720px) {
+    .hud {
+      top: auto;
+      bottom: 0.75rem;
+      right: 0.75rem;
+      transform: none;
+      grid-template-columns: auto auto;
+      align-items: baseline;
+      column-gap: 0.6rem;
+      padding: 0.5rem 0.7rem;
+    }
+    .hud .label, .track { display: none; }
+    .alt { font-size: 1.15rem; }
+  }
+
+  /* ---------- Shared chapter layout ---------- */
+  section { position: relative; overflow: hidden; }
+  .chapter { position: relative; z-index: 2; padding-block: 6rem; }
+  .ch-head { margin-bottom: 2.5rem; max-width: 44rem; }
+  .ch-head h2 { font-size: clamp(1.8rem, 4.5vw, 3rem); margin: 0.6rem 0 0; color: var(--bone); }
+  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; max-width: 46rem; }
+  .entry h3 {
+    font-size: 1.35rem;
+    margin: 0.4rem 0 0.1rem;
+    color: var(--sand);
+  }
+  .entry p { margin: 0.6rem 0 0; }
+  .role { color: var(--hud); font-family: var(--font-ui); font-weight: 600; letter-spacing: 0.06em; margin-top: 0 !important; }
+  .when { color: var(--spice); }
+  .tags { font-size: 0.85rem; color: var(--bone-dim); }
+  .bullets { margin: 0.8rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; }
+  .bullets li::marker { color: var(--spice); content: '◆  '; font-size: 0.7em; }
+  .aside { max-width: 40rem; margin-top: 2.5rem; color: var(--bone-dim); font-style: italic; }
+  .field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+  /* ---------- 00 Horizon ---------- */
+  .hero {
+    padding-block: 6rem 12rem;
+    background: linear-gradient(180deg, #0e1320 0%, #1f2a44 45%, #5a3a2a 78%, #8a4f2a 100%);
   }
   .sun {
     position: absolute;
-    z-index: 0;
-    right: 12%;
-    bottom: 22%;
-    width: clamp(9rem, 18vw, 15rem);
+    right: 10%;
+    bottom: 20%;
+    width: clamp(9rem, 20vw, 16rem);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: linear-gradient(180deg, rgb(224 122 46 / 0.85), rgb(224 122 46 / 0) 85%);
-    opacity: 0.6;
+    background: linear-gradient(180deg, rgb(240 150 70 / 0.95), rgb(224 122 46 / 0) 80%);
+    filter: blur(1px);
+    opacity: 0.75;
   }
-  @media (max-width: 640px) {
-    .sun { right: -3rem; bottom: 30%; opacity: 0.35; }
+  .dunes { position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; z-index: 1; }
+  @media (max-width: 720px) {
+    .hero { padding-bottom: 8rem; }
+    .dunes { height: 16%; }
+    .sun { bottom: 9%; right: -2rem; opacity: 0.5; }
   }
-  .horizon {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 55%;
-    z-index: 0;
-  }
-  .hero-inner { position: relative; z-index: 1; }
-  h1 {
-    font-size: clamp(2.6rem, 7vw, 5rem);
+  .hero-inner { position: relative; z-index: 2; }
+  .hero h1 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
     font-weight: 700;
     letter-spacing: 0.18em;
     margin: 0.5rem 0 1.25rem;
     color: var(--bone);
   }
-  .lede {
-    max-width: 38rem;
-    font-size: 1.15rem;
-    color: var(--bone-dim);
-    margin: 0 0 2.5rem;
-  }
+  .lede { max-width: 38rem; font-size: 1.15rem; color: var(--bone); opacity: 0.85; margin: 0 0 2.5rem; }
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 0 0 2.5rem;
     max-width: 52rem;
   }
   .stats li { display: grid; gap: 0.15rem; align-content: start; }
-  .value {
-    font-family: var(--font-ui);
-    font-weight: 600;
-    font-size: 2.4rem;
-    line-height: 1;
-    color: var(--spice);
-  }
+  .value { font-family: var(--font-ui); font-weight: 600; font-size: 2.3rem; line-height: 1; color: var(--spice); }
   .note { font-size: 0.9rem; color: var(--bone-dim); }
+  .cue { text-decoration: none; }
 
-  .map { padding-block: 3rem; }
-  .map-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 2rem;
+  /* Drifting sand: a few slow specks over the dunes. */
+  .dust { position: absolute; inset: 40% 0 0 0; z-index: 1; pointer-events: none; }
+  .dust span {
+    position: absolute;
+    left: calc(var(--i) * 7.3%);
+    top: calc(20% + var(--i) * 3.7%);
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: var(--sand);
+    opacity: 0;
+    animation: drift calc(9s + var(--i) * 0.7s) linear infinite;
+    animation-delay: calc(var(--i) * -1.3s);
   }
-  .map-head h2 { font-size: 1.4rem; margin: 0 0 0.75rem; }
+  @keyframes drift {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15% { opacity: 0.7; }
+    100% { transform: translate(18vw, -6vh); opacity: 0; }
+  }
+
+  /* ---------- 01 Ground ---------- */
+  .ground {
+    background:
+      repeating-linear-gradient(172deg, transparent 0 38px, rgb(217 185 138 / 0.035) 38px 39px),
+      linear-gradient(180deg, #17120d 0%, #1b150f 100%);
+  }
+  .ground .frame { background: rgb(40 30 20 / 0.55); border-color: rgb(217 185 138 / 0.3); }
+  .ground .frame::before, .ground .frame::after { border-color: var(--sand); }
+
+  /* ---------- 02 Ascent ---------- */
+  .ascent {
+    background: linear-gradient(180deg, #1b150f 0%, #3a2618 10%, #6b3f22 22%, #2f3352 48%, #141b2d 75%, #070a12 100%);
+  }
+
+  /* ---------- 03 Orbit ---------- */
+  .orbit { background: #05070d; padding-bottom: 14rem; }
+  .planet {
+    position: absolute;
+    left: 50%;
+    bottom: -150vw;
+    width: 190vw;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 0%, #3b2a1e 0%, #1f160f 30%, #0b0907 60%);
+    box-shadow:
+      0 -2px 0 rgb(127 209 217 / 0.7),
+      0 -10px 30px rgb(127 209 217 / 0.35),
+      0 -40px 120px rgb(224 122 46 / 0.15);
+    z-index: 1;
+  }
+  @media (min-width: 900px) { .planet { bottom: -165vw; } }
+  .orbit .frame { background: rgb(8 11 20 / 0.75); }
+
+  /* ---------- 04 Re-entry ---------- */
+  .reentry {
+    height: 40vh;
+    min-height: 16rem;
+    background: linear-gradient(180deg, #2e2117 0%, #150e0a 25%, #7a3412 55%, #e07a2e 70%, #5a3a2a 85%, #1f2a44 100%);
+  }
+  .plasma {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: 3px;
+    height: 45%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(180deg, transparent, #fff3e0, #e07a2e, transparent);
+    box-shadow: 0 0 24px 8px rgb(224 122 46 / 0.5);
+    border-radius: 2px;
+  }
+
+  /* ---------- 04 Landed ---------- */
+  .landing {
+    background: linear-gradient(180deg, #1f2a44 0%, #2b2f4f 30%, #5a3a2a 62%, #3b2a1e 75%, #17120d 100%);
+  }
+  .moon {
+    position: absolute;
+    right: 12%;
+    top: 6rem;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ede6d6, #b8b2a4 70%);
+    box-shadow: 0 0 40px rgb(237 230 214 / 0.25);
+    opacity: 0.85;
+  }
+  @media (max-width: 720px) { .moon { top: 2rem; right: 1.5rem; width: 2.75rem; } .landing .chapter { padding-top: 7rem; } }
+  .coast { position: absolute; left: 0; bottom: 0; width: 100%; height: 28%; z-index: 1; }
+  .landing .chapter { padding-bottom: 12rem; }
+  .lit { border-color: rgb(224 122 46 / 0.5); }
+  .lit::before, .lit::after { border-color: var(--spice); }
+
+  /* ---------- 05 Now ---------- */
+  .now { background: #17120d; }
   .nodes {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
+    background: rgb(217 185 138 / 0.25);
+    border: 1px solid rgb(217 185 138 / 0.25);
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 0 0 3rem;
   }
-  @media (min-width: 640px) { .nodes { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 960px) { .nodes { grid-template-columns: repeat(3, 1fr); } }
-  .node { background: var(--night); }
-  .node-link {
-    display: grid;
-    gap: 0.35rem;
-    padding: 1.5rem;
-    height: 100%;
-    text-decoration: none;
-    color: var(--bone);
-    transition: background 0.2s ease;
-  }
-  a.node-link:hover { background: var(--night-2); }
-  a.node-link:hover .diamond { background: var(--hud); }
-  .diamond {
-    width: 12px;
-    height: 12px;
-    transform: rotate(45deg);
-    border: 1.5px solid var(--hud);
-    margin-bottom: 0.5rem;
-    transition: background 0.2s ease;
-  }
-  .node-name {
-    font-family: var(--font-title);
-    font-size: 1.3rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  .status {
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--hud);
-  }
-  .offline { color: var(--bone-dim); }
-  .offline .node-link { color: var(--bone-dim); }
-  .offline .diamond { border-color: var(--bone-dim); }
+  @media (min-width: 800px) { .nodes { grid-template-columns: repeat(3, 1fr); } }
+  .node { background: #17120d; display: grid; gap: 0.4rem; padding: 1.5rem; align-content: start; }
+  .diamond { width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid var(--hud); margin-bottom: 0.4rem; }
+  .node-name { font-family: var(--font-title); font-size: 1.15rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .status { font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--hud); }
+  .offline .diamond { border-color: var(--dune); }
   .offline .status { color: var(--dune); }
+  .beacon { max-width: 40rem; background: rgb(40 30 20 / 0.55); }
+  .beacon p { margin: 0.5rem 0 0; }
+  .links { display: flex; gap: 1.5rem; }
+  .links a { font-family: var(--font-ui); font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; }
 </style>
