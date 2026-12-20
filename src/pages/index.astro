@@ -1,100 +1,165 @@
 ---
 import Base from '../layouts/Base.astro';
 
-// Deterministic star field, generated at build time (no client JS).
+// Deterministic star field, generated at build time.
 function stars(count: number, w: number, h: number, seed: number) {
   let s = seed;
   const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-  return Array.from({ length: count }, () => ({
+  return Array.from({ length: count }, (_, i) => ({
     x: +(rand() * w).toFixed(1),
     y: +(rand() * h).toFixed(1),
     r: +(rand() * 1.2 + 0.2).toFixed(2),
     o: +(rand() * 0.6 + 0.3).toFixed(2),
+    tw: i % 6 === 0,
+    d: +(rand() * 6).toFixed(2),
   }));
 }
-const starfield = stars(220, 1440, 1600, 7);
-const sparseStars = stars(60, 1440, 900, 11);
+const starfield = stars(240, 1440, 1800, 7);
+const sparseStars = stars(70, 1440, 1000, 11);
 
 const stats = [
-  { value: '8', unit: 'clusters', note: 'on-prem Kubernetes platform, built from zero' },
-  { value: '11/11', unit: 'scenarios', note: 'production DR test with live users' },
-  { value: '6+', unit: 'years', note: 'healthcare, space, supply chain' },
+  { to: 8, suffix: '', unit: 'clusters', note: 'on-prem Kubernetes platform I built from zero' },
+  { to: 11, suffix: '/11', unit: 'DR scenarios', note: 'first production failover, live users' },
+  { to: 26, suffix: '/26', unit: 'changes recovered', note: 'zero conflicts on failback' },
+  { to: 134, suffix: '', unit: 'PRs', note: 'across 16 repos in six months' },
+];
+
+const missions = [
+  {
+    k: '8', u: 'clusters', t: 'Built the on-prem platform from zero',
+    d: 'Eight Nutanix NKP clusters in active/active pairs, declared in Git with Cluster API and Flux. A new cluster reaches production with autoscaling, workload identity, monitoring and security on day 0. About six months, start to finish.',
+  },
+  {
+    k: '11/11', u: 'DR scenarios', t: 'Led the first production DR test',
+    d: 'On-prem to Azure and back, with live users. Azure was serving production inside the RTO and we failed back in 23 minutes. I built the toolkit that ran it: GO/NO-GO precheck, dry run and typed confirmation on every prod change, a live status board for 18 stakeholders, and RTO/RPO evidence captured automatically. Executive report out the same day.',
+  },
+  {
+    k: '26/26', u: 'changes recovered', t: 'Wrote the failback carry-back tool',
+    d: 'Python and PostgreSQL. Validated against 130 tenant databases before the real run, then brought every production user change back from Azure with zero conflicts on the first try.',
+  },
+  {
+    k: '134', u: 'PRs merged', t: 'Designed the GitOps operating model',
+    d: 'Three platform repos and the workflow the team ships through: 134 merged PRs across 16 repos in six months, each one gated by CI manifest-contract checks and reconciliation health checks.',
+  },
+  {
+    k: '0', u: 'destroys', t: 'Stopped a bad Terraform plan',
+    d: 'Caught a plan that would have replaced all 8 hub VNet peerings because of policy tag drift. Fixed the drift and applied with zero destroys.',
+  },
+  {
+    k: '500 GB', u: 'of WAL traced', t: 'Led the war room on a database meltdown',
+    d: 'PostgreSQL CPU pinned for 46 hours and API latency went from 250 ms to 1.5 s. Traced it to 130 logical replication slots re-decoding about 500 GB of WAL.',
+  },
+  {
+    k: 'iSCSI', u: 'root cause', t: 'Restored prod after a fleet-wide storage outage',
+    d: 'Traced it to the firewall dropping iSCSI traffic, wrote the blameless postmortem, and shipped CoreDNS PodDisruptionBudgets and read-only ops RBAC so the next one hurts less.',
+  },
+  {
+    k: '15/17', u: 'alerts rerouted', t: 'Found alerts going to nobody',
+    d: '15 of 17 production database alerts had no receiver. Rebuilt the routing, fixed 80 failing collectors, and added auto-discovery so a new database is monitored within 15 minutes.',
+  },
+  {
+    k: '698k', u: 'requests', t: 'Load tested and resized before go-live',
+    d: '126 users, about 698k requests, p95 under 40 ms, zero gateway 5xx. Found the HPA and node-capacity ceilings and resized autoscaling.',
+  },
+  {
+    k: 'OIDC', u: 'not secrets', t: 'Removed long-lived credentials',
+    d: 'GitHub App auth for Flux, Key Vault and External Secrets with Workload Identity, an OIDC release identity locked to version tags, and scoped read-only registry pulls.',
+  },
+  {
+    k: '18/24', u: 'promotions unapproved', t: 'Changed release discipline with data',
+    d: 'Audited production promotions and found 18 of 24 had zero approvals. Proposed an environment contract to fix it, backed by the numbers.',
+  },
+  {
+    k: 'EDR', u: '+ WAF', t: 'Own security on the fleet and the edge',
+    d: 'Rolled out endpoint detection, vulnerability scanning and the SIEM log pipeline on every node, and run the CDN and WAF in front of on-prem and Azure.',
+  },
+];
+
+const rules = [
+  { n: 'I', t: 'Own it end to end', d: 'From the first cluster to the executive report. If it breaks at 2 a.m., it is mine.' },
+  { n: 'II', t: 'Turn chaos into tooling', d: 'Every war room ends with a runbook, a script or a guardrail, so it does not happen the same way twice.' },
+  { n: 'III', t: 'Prove it in production', d: 'A DR plan nobody has run is a guess. We ran ours with live users.' },
+  { n: 'IV', t: 'Measure everything', d: 'RTO, p95, error rates, approvals. If I say it worked, there is a number behind it.' },
 ];
 
 const now = [
-  { name: 'This site', note: 'Astro, plain CSS, deployed by GitHub Actions. You are on it.', status: 'Online' },
-  { name: 'Homelab DR drill', note: 'Two small Kubernetes clusters, GitOps, and a scripted failover that measures itself.', status: 'Planned' },
-  { name: 'A desert rogue-lite', note: 'Learning game dev in Godot. Small scope, original world.', status: 'Planned' },
+  { name: 'This site', note: 'Astro, plain CSS, a few lines of JavaScript, deployed by GitHub Actions.', status: 'Online' },
+  { name: 'Homelab DR drill', note: 'Two Kubernetes clusters, GitOps, and a scripted failover that measures its own RTO and RPO.', status: 'Next' },
+  { name: 'A desert rogue-lite', note: 'Learning game dev in Godot. Small scope, original world.', status: 'Next' },
 ];
 ---
 <Base>
   <aside class="hud" aria-hidden="true">
     <span class="label">Altitude</span>
-    <span class="alt"><span id="alt">0</span> km</span>
+    <span class="alt"><span id="alt">0</span><small> km</small></span>
     <span class="phase" id="phase">Ground</span>
     <span class="track"><span class="pip" id="pip"></span></span>
   </aside>
 
   <!-- 00 / HORIZON -->
-  <section class="hero" data-alt="0" data-phase="Ground" aria-labelledby="hero-title">
-    <div class="sun" aria-hidden="true"></div>
+  <section class="hero" data-from="0" data-to="0" data-phase="Ground" aria-labelledby="hero-title">
+    <div class="sun" data-speed="140" aria-hidden="true"></div>
     <div class="dust" aria-hidden="true">
-      {Array.from({ length: 14 }, (_, i) => <span style={`--i:${i}`}></span>)}
+      {Array.from({ length: 18 }, (_, i) => <span style={`--i:${i}`}></span>)}
     </div>
-    <svg class="dunes" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+    <svg class="dunes d1" data-speed="30" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 230 C 220 170, 400 260, 640 210 S 1060 160, 1440 220 L1440 360 L0 360 Z" fill="#2a2a44" />
+    </svg>
+    <svg class="dunes d2" data-speed="15" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 270 C 300 220, 560 300, 860 255 S 1250 240, 1440 270 L1440 360 L0 360 Z" fill="#3b2a1e" />
+    </svg>
+    <svg class="dunes d3" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 310 C 320 280, 700 330, 1000 300 S 1320 300, 1440 310 L1440 360 L0 360 Z" fill="#17120d" />
     </svg>
     <div class="wrap hero-inner">
-      <p class="label">Platform &amp; SRE Engineer &middot; Puerto Rico</p>
-      <h1 id="hero-title">Armando Vila</h1>
-      <p class="lede">
-        I started out writing software for a healthcare company in Minnesota, spent a few years
-        on space programs, and now I run Kubernetes infrastructure from Puerto Rico.
-        This page is that trip, ground to orbit and back.
+      <p class="label intro" style="--d:0">Platform &amp; SRE &middot; Kubernetes &middot; Disaster recovery &middot; Puerto Rico</p>
+      <h1 id="hero-title" class="intro" style="--d:1">Armando Vila</h1>
+      <p class="lede intro" style="--d:2">
+        I build the platforms production runs on, and I lead the work that proves they hold up.
+        At Cencora I built the on-prem Kubernetes platform behind a multi-tenant supply-chain SaaS
+        and led its first production disaster recovery test. Before that: space systems at Northrop Grumman
+        and Lockheed Martin, and healthcare at Optum.
       </p>
-      <ul class="stats" aria-label="Highlights">
+      <ul class="stats intro" style="--d:3" aria-label="Highlights">
         {stats.map((s) => (
           <li class="frame">
-            <span class="value">{s.value}</span>
+            <span class="value"><span class="count" data-to={s.to}>{s.to}</span>{s.suffix}</span>
             <span class="label">{s.unit}</span>
             <span class="note">{s.note}</span>
           </li>
         ))}
       </ul>
-      <a class="cue label" href="#journey">Begin ascent &darr;</a>
+      <a class="cue label intro" style="--d:4" href="#journey"><span>Begin ascent</span> <span class="arrow">&darr;</span></a>
     </div>
   </section>
 
   <!-- 01 / GROUND -->
-  <section id="journey" class="ground" data-alt="0" data-phase="Ground" aria-labelledby="ch1">
+  <section id="journey" class="ground" data-from="0" data-to="0" data-phase="Ground" aria-labelledby="ch1">
     <div class="wrap chapter">
-      <header class="ch-head">
+      <header class="ch-head reveal">
         <span class="label">Chapter 01 &middot; Ground</span>
         <h2 id="ch1">Learning to build</h2>
       </header>
       <ol class="log">
-        <li class="entry frame">
+        <li class="entry frame reveal">
           <span class="when label">2018 &ndash; 2020 &middot; Iowa</span>
           <h3>Iowa State University</h3>
           <p class="role">B.S. Software Engineering</p>
           <p>
-            Worked as a student web developer through school, and spent a summer at Buildertrend
-            building a mobile form builder so construction managers could do contracts and paperwork
-            from the job site instead of driving back to the office.
+            Student web developer through school, and a summer at Buildertrend shipping a mobile form builder
+            on iOS and Android so construction managers could handle contracts from the job site.
+            It raised app usage by 10%.
           </p>
           <p class="tags">Swift &middot; Android &middot; C# / .NET &middot; JavaScript</p>
         </li>
-        <li class="entry frame">
+        <li class="entry frame reveal">
           <span class="when label">2020 &ndash; 2023 &middot; Minnesota</span>
           <h3>Optum</h3>
           <p class="role">Software Engineer</p>
           <p>
-            My first full-time job, and where I found out I liked the infrastructure side more than the
-            app side. I owned on-call for data platforms our customers depended on, and wrote a Python job
-            on Kubernetes that found every customer Kafka certificate, checked it, and renewed it before it
-            could expire and take something down.
+            Where I figured out infrastructure was my thing. I carried on-call for customer data platforms and
+            automated the work nobody wanted to do by hand, like a Python job on Kubernetes that found every customer
+            Kafka certificate, checked it, and renewed it before it could expire and take something down.
           </p>
           <p class="tags">Kubernetes &middot; Kafka &middot; Python &middot; Terraform &middot; Azure &middot; React</p>
         </li>
@@ -103,25 +168,25 @@ const now = [
   </section>
 
   <!-- 02 / ASCENT -->
-  <section class="ascent" data-alt="120" data-phase="Ascent" aria-labelledby="ch2">
-    <svg class="field" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {sparseStars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#ede6d6" opacity={s.o * 0.6} />)}
+  <section class="ascent" data-from="0" data-to="380" data-phase="Ascent" aria-labelledby="ch2">
+    <svg class="field" data-speed="-80" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {sparseStars.map((s) => <circle class:list={{ tw: s.tw }} style={`--d:${s.d}s`} cx={s.x} cy={s.y} r={s.r} fill="#ede6d6" opacity={s.o * 0.6} />)}
     </svg>
     <div class="wrap chapter">
-      <header class="ch-head">
+      <header class="ch-head reveal">
         <span class="label">Chapter 02 &middot; Ascent</span>
         <h2 id="ch2">Building for space</h2>
       </header>
       <ol class="log">
-        <li class="entry frame">
+        <li class="entry frame reveal">
           <span class="when label">2023 &ndash; 2026 &middot; Florida, then Colorado</span>
           <h3>Northrop Grumman</h3>
           <p class="role">DevOps / Cloud Engineer II &rarr; Principal Software / DevSecOps Engineer</p>
           <p>
-            Moved into DevOps full time. Built the CI/CD pipelines that took services from a commit to
-            production, set the team's standards for version control and releases, and deployed multi-tier
-            systems on Kubernetes with Helm and Ansible: MongoDB, Kafka, Zookeeper, and a geospatial map
-            server stack with its own tile caching.
+            Went from engineer to principal in about a year. I set the team's DevOps standards for version
+            control, builds and release cycles, built the pipelines that took services from commit to production,
+            and led deployments of multi-tier systems on Kubernetes with Helm and Ansible: MongoDB, Kafka,
+            Zookeeper, and a high-performance geospatial map server stack with its own tile caching.
           </p>
           <p class="tags">Kubernetes &middot; Helm &middot; Jenkins &middot; Ansible &middot; Docker &middot; GitLab</p>
         </li>
@@ -130,85 +195,130 @@ const now = [
   </section>
 
   <!-- 03 / ORBIT -->
-  <section class="orbit" data-alt="400" data-phase="Orbit" aria-labelledby="ch3">
-    <svg class="field" viewBox="0 0 1440 1600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {starfield.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#ede6d6" opacity={s.o} />)}
+  <section class="orbit" data-from="380" data-to="408" data-phase="Orbit" aria-labelledby="ch3">
+    <svg class="field" data-speed="-60" viewBox="0 0 1440 1800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {starfield.map((s) => <circle class:list={{ tw: s.tw }} style={`--d:${s.d}s`} cx={s.x} cy={s.y} r={s.r} fill="#ede6d6" opacity={s.o} />)}
     </svg>
-    <div class="planet" aria-hidden="true"></div>
+    <span class="shooting" aria-hidden="true"></span>
+    <div class="planet" data-speed="-120" aria-hidden="true"></div>
     <div class="wrap chapter">
-      <header class="ch-head">
+      <header class="ch-head reveal">
         <span class="label">Chapter 03 &middot; Orbit</span>
         <h2 id="ch3">Highest point</h2>
       </header>
       <ol class="log">
-        <li class="entry frame">
+        <li class="entry frame reveal">
           <span class="when label">2025 &ndash; 2026 &middot; Colorado</span>
           <h3>Lockheed Martin Space</h3>
           <p class="role">Principal DevSecOps Engineer</p>
           <p>
-            DevSecOps for space systems. Ran workloads on AWS (EC2, ECS) and Kubernetes across regions,
-            with everything provisioned through Terraform and Ansible, and security built into the pipeline
-            instead of bolted on at the end.
+            Principal DevSecOps for space systems. Ran workloads on AWS (EC2, ECS) and Kubernetes across regions,
+            provisioned everything through Terraform and Ansible, and built security into the pipeline
+            instead of bolting it on at the end.
           </p>
           <p class="tags">AWS &middot; Kubernetes &middot; Argo CD &middot; Terraform &middot; Ansible &middot; Python</p>
         </li>
       </ol>
-      <p class="aside">
-        I liked the work. I also wanted to own a platform end to end, somewhere I could see the whole thing.
+      <p class="aside reveal">
+        I wanted to own a platform end to end, from the first cluster to the executive report.
         So I came back down.
       </p>
     </div>
   </section>
 
-  <!-- 04 / RE-ENTRY + LANDING -->
-  <section class="reentry" data-alt="60" data-phase="Re-entry" aria-hidden="true">
-    <div class="plasma"></div>
+  <!-- 04 / RE-ENTRY -->
+  <section class="reentry" data-from="408" data-to="12" data-phase="Re-entry" aria-hidden="true">
+    <div class="capsule-lane">
+      <div class="capsule" id="capsule">
+        <span class="trail"></span>
+        <svg viewBox="0 0 40 46" width="40" height="46">
+          <path d="M14 4 L26 4 L34 34 L6 34 Z" fill="#b8b2a4" stroke="#ede6d6" stroke-width="1" />
+          <path d="M6 34 Q20 46 34 34 Z" fill="#e07a2e" />
+          <rect x="17" y="12" width="6" height="6" fill="#0e1320" />
+        </svg>
+      </div>
+    </div>
   </section>
 
-  <section class="landing" data-alt="0" data-phase="Landed" aria-labelledby="ch4">
-    <div class="moon" aria-hidden="true"></div>
+  <!-- 05 / LANDED -->
+  <section class="landing" data-from="12" data-to="0" data-phase="Landing" aria-labelledby="ch4">
+    <div class="moon" data-speed="60" aria-hidden="true"></div>
     <svg class="coast" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0" y="150" width="1440" height="40" fill="#1f2a44" opacity="0.9" />
+      <rect class="sea" x="0" y="150" width="1440" height="40" fill="#1f2a44" />
       <path d="M0 175 C 260 150, 520 200, 760 170 S 1180 150, 1440 175 L1440 300 L0 300 Z" fill="#3b2a1e" />
       <path d="M0 225 C 340 195, 700 245, 1040 215 S 1320 215, 1440 225 L1440 300 L0 300 Z" fill="#17120d" />
     </svg>
     <div class="wrap chapter">
-      <header class="ch-head">
+      <header class="ch-head reveal">
         <span class="label">Chapter 04 &middot; Landed</span>
         <h2 id="ch4">Back on the ground</h2>
       </header>
-      <ol class="log">
-        <li class="entry frame lit">
-          <span class="when label">2026 &ndash; now &middot; Puerto Rico</span>
-          <h3>Cencora</h3>
-          <p class="role">Platform &amp; SRE Engineer</p>
-          <p>
-            I run the on-prem Kubernetes infrastructure for a multi-tenant supply-chain platform, with Azure
-            as the failover region. When I got here it didn't exist yet. Now it's 8 clusters, all defined in Git.
-          </p>
-          <ul class="bullets">
-            <li>Built the on-prem platform from scratch: 8 Nutanix NKP clusters in active/active pairs, managed with Cluster API and Flux</li>
-            <li>Rolled out the security agents across the fleet and run the edge layer (CDN and WAF) in front of it</li>
-            <li>Set up the GitOps workflow the team ships with: 134 PRs merged across 16 repos in six months</li>
-            <li>Led our first production DR test, on-prem to Azure and back with live users. All 11 scenarios passed, and the data carry-back tool I wrote recovered every change with zero conflicts</li>
-            <li>Got rid of long-lived credentials, fixed alerts that were going nowhere, and chased a fleet-wide storage outage down to the firewall</li>
-          </ul>
-          <p class="tags">Nutanix NKP &middot; AKS &middot; Cluster API &middot; Flux &middot; Terraform &middot; Azure &middot; PostgreSQL &middot; New Relic</p>
-        </li>
+      <div class="entry frame lit reveal">
+        <span class="when label">2026 &ndash; now &middot; Puerto Rico</span>
+        <h3>Cencora</h3>
+        <p class="role">Platform &amp; SRE Engineer</p>
+        <p>
+          I lead the on-prem Kubernetes platform for a multi-tenant supply-chain SaaS, with Azure AKS as the
+          failover region. When I got here it did not exist. Six months later it was eight clusters in Git,
+          a GitOps model the team ships through, and a disaster recovery plan proven in production.
+        </p>
+        <p class="tags">Nutanix NKP &middot; AKS &middot; Cluster API &middot; Flux &middot; Terraform &middot; Azure &middot; PostgreSQL &middot; New Relic &middot; Python &middot; Bash</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 / MISSION LOG -->
+  <section id="missions" class="missions" data-from="0" data-to="0" data-phase="Mission log" aria-labelledby="ml">
+    <div class="wrap chapter">
+      <header class="ch-head reveal">
+        <span class="label">Mission log &middot; Cencora, first six months</span>
+        <h2 id="ml">What I led</h2>
+      </header>
+      <ul class="cards">
+        {missions.map((m, i) => (
+          <li class="card reveal" style={`--d:${i % 3}`}>
+            <span class="k">{m.k}</span>
+            <span class="label u">{m.u}</span>
+            <h3>{m.t}</h3>
+            <p>{m.d}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="fine reveal">
+        Details are generalized. No internal names, systems or data from any employer appear on this site.
+      </p>
+    </div>
+  </section>
+
+  <!-- 07 / FLIGHT RULES -->
+  <section class="rules" data-from="0" data-to="0" data-phase="Flight rules" aria-labelledby="fr">
+    <div class="wrap chapter">
+      <header class="ch-head reveal">
+        <span class="label">Flight rules</span>
+        <h2 id="fr">How I run platforms</h2>
+      </header>
+      <ol class="rule-list">
+        {rules.map((r, i) => (
+          <li class="reveal" style={`--d:${i}`}>
+            <span class="n">{r.n}</span>
+            <h3>{r.t}</h3>
+            <p>{r.d}</p>
+          </li>
+        ))}
       </ol>
     </div>
   </section>
 
-  <!-- 05 / NOW -->
-  <section id="now" class="now" data-alt="0" data-phase="Base camp" aria-labelledby="now-title">
+  <!-- 08 / NOW -->
+  <section id="now" class="now" data-from="0" data-to="0" data-phase="Base camp" aria-labelledby="now-title">
     <div class="wrap chapter">
-      <header class="ch-head">
+      <header class="ch-head reveal">
         <span class="label">Base camp</span>
-        <h2 id="now-title">What I'm building now</h2>
+        <h2 id="now-title">Building now</h2>
       </header>
       <ul class="nodes">
-        {now.map((n) => (
-          <li class:list={['node', { offline: n.status !== 'Online' }]}>
+        {now.map((n, i) => (
+          <li class:list={['node', 'reveal', { offline: n.status !== 'Online' }]} style={`--d:${i}`}>
             <span class="diamond" aria-hidden="true"></span>
             <span class="node-name">{n.name}</span>
             <span class="note">{n.note}</span>
@@ -216,10 +326,9 @@ const now = [
           </li>
         ))}
       </ul>
-
-      <div id="contact" class="beacon frame">
+      <div id="contact" class="beacon frame reveal">
         <span class="label">Beacon</span>
-        <p>Want to talk platforms, reliability, or Puerto Rico tech? Find me here.</p>
+        <p>Building something that has to stay up? Let's talk.</p>
         <p class="links">
           <a href="https://www.linkedin.com/in/armando-vila-a7b94a12a/">LinkedIn</a>
           <a href="https://github.com/mandiequalsnull">GitHub</a>
@@ -231,35 +340,102 @@ const now = [
 
 <script is:inline>
   {
-    const secs = [...document.querySelectorAll('[data-alt]')];
+    const root = document.documentElement;
+    root.classList.add('js');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const secs = [...document.querySelectorAll('[data-from]')];
+    const par = [...document.querySelectorAll('[data-speed]')];
+    const logs = [...document.querySelectorAll('.log')];
     const alt = document.getElementById('alt');
     const phase = document.getElementById('phase');
     const pip = document.getElementById('pip');
-    let shown = 0, target = 0, raf = 0;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tick = () => {
-      shown += (target - shown) * (still ? 1 : 0.12);
-      if (Math.abs(target - shown) < 0.5) shown = target;
-      alt.textContent = Math.round(shown);
-      if (shown !== target) raf = requestAnimationFrame(tick); else raf = 0;
-    };
-    const update = () => {
-      const mid = innerHeight / 2;
+    const capsule = document.getElementById('capsule');
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    let shown = 0, target = 0, queued = false;
+
+    const frame = () => {
+      queued = false;
+      const vh = innerHeight, mid = vh / 2;
       let cur = secs[0];
       for (const s of secs) if (s.getBoundingClientRect().top <= mid) cur = s;
-      target = +cur.dataset.alt;
+      const r = cur.getBoundingClientRect();
+      const p = clamp((mid - r.top) / r.height);
+      const from = +cur.dataset.from, to = +cur.dataset.to;
+      target = from + (to - from) * (p * p * (3 - 2 * p));
+      shown += (target - shown) * (still ? 1 : 0.18);
+      if (Math.abs(target - shown) < 0.4) shown = target;
+      alt.textContent = Math.round(shown);
       phase.textContent = cur.dataset.phase;
-      const max = document.documentElement.scrollHeight - innerHeight;
+      const max = root.scrollHeight - vh;
       pip.style.top = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
-      if (!raf) raf = requestAnimationFrame(tick);
+
+      if (!still) {
+        for (const el of par) {
+          const b = el.closest('section').getBoundingClientRect();
+          if (b.bottom < -vh || b.top > 2 * vh) continue;
+          const sp = clamp((vh - b.top) / (vh + b.height));
+          el.style.setProperty('--py', ((sp - 0.5) * +el.dataset.speed).toFixed(1) + 'px');
+        }
+        for (const l of logs) {
+          const b = l.getBoundingClientRect();
+          l.style.setProperty('--draw', clamp((vh * 0.75 - b.top) / b.height).toFixed(3));
+        }
+        if (capsule) {
+          const b = capsule.closest('section').getBoundingClientRect();
+          capsule.style.setProperty('--cy', clamp((vh * 0.6 - b.top) / b.height).toFixed(3));
+        }
+      }
+      if (shown !== target) request();
     };
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    update();
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', request);
+    request();
+
+    // Reveal on scroll, plus count-up for the hero numbers.
+    const countUp = (el) => {
+      const to = +el.dataset.to;
+      if (still) { el.textContent = to; return; }
+      const t0 = performance.now(), dur = 1400;
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!still) document.querySelectorAll('.count').forEach((el) => { el.textContent = '0'; });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('in');
+          e.target.querySelectorAll('.count').forEach(countUp);
+          io.unobserve(e.target);
+        }
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal, .stats').forEach((el) => io.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+      document.querySelectorAll('.count').forEach(countUp);
+    }
   }
 </script>
 
 <style>
+  /* ---------- Motion primitives ---------- */
+  :global(html.js) .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--d, 0) * 0.08s);
+  }
+  :global(html.js) .reveal.in { opacity: 1; transform: none; }
+  [data-speed] { transform: translateY(var(--py, 0px)); will-change: transform; }
+
+  .intro { animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--d, 0) * 0.12s + 0.1s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
   /* ---------- HUD ---------- */
   .hud {
     position: fixed;
@@ -273,32 +449,21 @@ const now = [
     padding: 0.75rem 0.9rem;
     border: 1px solid var(--line);
     background: rgb(14 19 32 / 0.55);
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(6px);
   }
   .alt {
     font-family: var(--font-ui);
     font-weight: 600;
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     line-height: 1;
     color: var(--spice);
     font-variant-numeric: tabular-nums;
+    min-width: 4.2ch;
+    text-align: right;
   }
-  .phase {
-    font-family: var(--font-ui);
-    font-size: 0.75rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--bone-dim);
-  }
-  .track {
-    position: relative;
-    width: 1px;
-    height: 7rem;
-    margin-top: 0.5rem;
-    background: var(--line);
-    justify-self: end;
-    margin-right: 0.3rem;
-  }
+  .alt small { font-size: 0.6em; color: var(--bone-dim); }
+  .phase { font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bone-dim); }
+  .track { position: relative; width: 1px; height: 7rem; margin: 0.5rem 0.3rem 0 0; background: var(--line); }
   .pip {
     position: absolute;
     left: -4px;
@@ -307,105 +472,116 @@ const now = [
     border: 1.5px solid var(--hud);
     background: var(--night);
     transform: translateY(-50%) rotate(45deg);
+    box-shadow: 0 0 10px rgb(127 209 217 / 0.6);
   }
   @media (max-width: 720px) {
     .hud {
-      top: auto;
-      bottom: 0.75rem;
-      right: 0.75rem;
-      transform: none;
-      grid-template-columns: auto auto;
-      align-items: baseline;
-      column-gap: 0.6rem;
-      padding: 0.5rem 0.7rem;
+      top: auto; bottom: 0.75rem; right: 0.75rem; transform: none;
+      grid-template-columns: auto auto; align-items: baseline; column-gap: 0.6rem;
+      padding: 0.45rem 0.65rem;
     }
     .hud .label, .track { display: none; }
-    .alt { font-size: 1.15rem; }
+    .alt { font-size: 1.05rem; min-width: 3.4ch; }
+    .hud { opacity: 0.9; }
   }
 
   /* ---------- Shared chapter layout ---------- */
   section { position: relative; overflow: hidden; }
   .chapter { position: relative; z-index: 2; padding-block: 6rem; }
-  .ch-head { margin-bottom: 2.5rem; max-width: 44rem; }
+  .ch-head { margin-bottom: 2.5rem; max-width: 46rem; }
   .ch-head h2 { font-size: clamp(1.8rem, 4.5vw, 3rem); margin: 0.6rem 0 0; color: var(--bone); }
-  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; max-width: 46rem; }
-  .entry h3 {
-    font-size: 1.35rem;
-    margin: 0.4rem 0 0.1rem;
-    color: var(--sand);
-  }
+  .entry h3 { font-size: 1.35rem; margin: 0.4rem 0 0.1rem; color: var(--sand); }
   .entry p { margin: 0.6rem 0 0; }
   .role { color: var(--hud); font-family: var(--font-ui); font-weight: 600; letter-spacing: 0.06em; margin-top: 0 !important; }
   .when { color: var(--spice); }
   .tags { font-size: 0.85rem; color: var(--bone-dim); }
-  .bullets { margin: 0.8rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; }
-  .bullets li::marker { color: var(--spice); content: '◆  '; font-size: 0.7em; }
-  .aside { max-width: 40rem; margin-top: 2.5rem; color: var(--bone-dim); font-style: italic; }
-  .field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .aside { max-width: 40rem; margin-top: 2.5rem; color: var(--bone-dim); font-style: italic; font-size: 1.1rem; }
+  .field { position: absolute; left: 0; top: -10%; width: 100%; height: 120%; z-index: 0; }
+  .tw { animation: twinkle 4s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes twinkle { 50% { opacity: 0.15; } }
+
+  /* Flight path: a line that draws itself down the timeline. */
+  .log { list-style: none; margin: 0; padding: 0 0 0 2rem; display: grid; gap: 1.5rem; max-width: 48rem; position: relative; }
+  .log::before {
+    content: '';
+    position: absolute;
+    left: 0.35rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 1px;
+    background: linear-gradient(180deg, var(--spice), var(--hud));
+    transform-origin: top;
+    transform: scaleY(var(--draw, 1));
+  }
+  .log > li::after {
+    content: '';
+    position: absolute;
+    left: calc(-2rem + 0.35rem - 5px);
+    top: 1.6rem;
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: var(--night);
+    border: 1.5px solid var(--spice);
+  }
 
   /* ---------- 00 Horizon ---------- */
   .hero {
-    padding-block: 6rem 12rem;
-    background: linear-gradient(180deg, #0e1320 0%, #1f2a44 45%, #5a3a2a 78%, #8a4f2a 100%);
+    padding-block: 6.5rem 13rem;
+    background: linear-gradient(180deg, #0e1320 0%, #1f2a44 42%, #5a3a2a 76%, #8a4f2a 100%);
   }
   .sun {
     position: absolute;
-    right: 10%;
+    right: 3%;
     bottom: 20%;
     width: clamp(9rem, 20vw, 16rem);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: linear-gradient(180deg, rgb(240 150 70 / 0.95), rgb(224 122 46 / 0) 80%);
-    filter: blur(1px);
-    opacity: 0.75;
+    background: linear-gradient(180deg, rgb(244 160 80 / 0.95), rgb(224 122 46 / 0) 80%);
+    box-shadow: 0 0 80px rgb(224 122 46 / 0.25);
+    opacity: 0.8;
+    animation: breathe 7s ease-in-out infinite;
   }
-  .dunes { position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; z-index: 1; }
-  @media (max-width: 720px) {
-    .hero { padding-bottom: 8rem; }
-    .dunes { height: 16%; }
-    .sun { bottom: 9%; right: -2rem; opacity: 0.5; }
-  }
-  .hero-inner { position: relative; z-index: 2; }
-  .hero h1 {
-    font-size: clamp(2.5rem, 7vw, 5rem);
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    margin: 0.5rem 0 1.25rem;
-    color: var(--bone);
-  }
-  .lede { max-width: 38rem; font-size: 1.15rem; color: var(--bone); opacity: 0.85; margin: 0 0 2.5rem; }
+  @keyframes breathe { 50% { box-shadow: 0 0 120px rgb(224 122 46 / 0.4); } }
+  .dunes { position: absolute; left: -2%; bottom: 0; width: 104%; height: 45%; z-index: 1; }
+  .d3 { z-index: 2; }
+  .hero-inner { position: relative; z-index: 3; }
+  .hero h1 { font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 700; letter-spacing: 0.18em; margin: 0.5rem 0 1.25rem; color: var(--bone); }
+  .lede { max-width: 40rem; font-size: 1.15rem; color: var(--bone); opacity: 0.9; margin: 0 0 2.5rem; }
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: 1rem;
     list-style: none;
     padding: 0;
     margin: 0 0 2.5rem;
-    max-width: 52rem;
+    max-width: 60rem;
   }
-  .stats li { display: grid; gap: 0.15rem; align-content: start; }
-  .value { font-family: var(--font-ui); font-weight: 600; font-size: 2.3rem; line-height: 1; color: var(--spice); }
+  .stats li { display: grid; gap: 0.15rem; align-content: start; transition: transform 0.3s ease, border-color 0.3s ease; }
+  .stats li:hover { transform: translateY(-3px); border-color: var(--hud); }
+  .value { font-family: var(--font-ui); font-weight: 600; font-size: 2.3rem; line-height: 1; color: var(--spice); font-variant-numeric: tabular-nums; }
   .note { font-size: 0.9rem; color: var(--bone-dim); }
-  .cue { text-decoration: none; }
+  .cue { text-decoration: none; display: inline-flex; gap: 0.5rem; }
+  .arrow { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
 
-  /* Drifting sand: a few slow specks over the dunes. */
-  .dust { position: absolute; inset: 40% 0 0 0; z-index: 1; pointer-events: none; }
+  .dust { position: absolute; inset: 35% 0 0 0; z-index: 2; pointer-events: none; }
   .dust span {
     position: absolute;
-    left: calc(var(--i) * 7.3%);
-    top: calc(20% + var(--i) * 3.7%);
+    left: calc(var(--i) * 5.7%);
+    top: calc(25% + var(--i) * 3.1%);
     width: 2px;
     height: 2px;
     border-radius: 50%;
     background: var(--sand);
     opacity: 0;
-    animation: drift calc(9s + var(--i) * 0.7s) linear infinite;
-    animation-delay: calc(var(--i) * -1.3s);
+    animation: drift calc(8s + var(--i) * 0.6s) linear infinite;
+    animation-delay: calc(var(--i) * -1.1s);
   }
   @keyframes drift {
     0% { transform: translate(0, 0); opacity: 0; }
-    15% { opacity: 0.7; }
-    100% { transform: translate(18vw, -6vh); opacity: 0; }
+    15% { opacity: 0.75; }
+    100% { transform: translate(22vw, -8vh); opacity: 0; }
   }
 
   /* ---------- 01 Ground ---------- */
@@ -418,19 +594,17 @@ const now = [
   .ground .frame::before, .ground .frame::after { border-color: var(--sand); }
 
   /* ---------- 02 Ascent ---------- */
-  .ascent {
-    background: linear-gradient(180deg, #1b150f 0%, #3a2618 10%, #6b3f22 22%, #2f3352 48%, #141b2d 75%, #070a12 100%);
-  }
+  .ascent { background: linear-gradient(180deg, #1b150f 0%, #3a2618 10%, #6b3f22 22%, #2f3352 48%, #141b2d 75%, #070a12 100%); }
 
   /* ---------- 03 Orbit ---------- */
-  .orbit { background: #05070d; padding-bottom: 14rem; }
+  .orbit { background: #05070d; padding-bottom: 15rem; }
   .planet {
     position: absolute;
     left: 50%;
     bottom: -150vw;
     width: 190vw;
     aspect-ratio: 1;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(var(--py, 0px));
     border-radius: 50%;
     background: radial-gradient(circle at 50% 0%, #3b2a1e 0%, #1f160f 30%, #0b0907 60%);
     box-shadow:
@@ -441,29 +615,54 @@ const now = [
   }
   @media (min-width: 900px) { .planet { bottom: -165vw; } }
   .orbit .frame { background: rgb(8 11 20 / 0.75); }
+  .shooting {
+    position: absolute;
+    top: 18%;
+    left: -10%;
+    width: 140px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ede6d6);
+    transform: rotate(-14deg);
+    opacity: 0;
+    animation: shoot 9s ease-in 3s infinite;
+    z-index: 1;
+  }
+  @keyframes shoot {
+    0% { opacity: 0; transform: translateX(0) rotate(-14deg); }
+    3% { opacity: 1; }
+    9% { opacity: 0; transform: translateX(70vw) translateY(-17vw) rotate(-14deg); }
+    100% { opacity: 0; transform: translateX(70vw) translateY(-17vw) rotate(-14deg); }
+  }
 
   /* ---------- 04 Re-entry ---------- */
   .reentry {
-    height: 40vh;
-    min-height: 16rem;
-    background: linear-gradient(180deg, #2e2117 0%, #150e0a 25%, #7a3412 55%, #e07a2e 70%, #5a3a2a 85%, #1f2a44 100%);
+    height: 70vh;
+    min-height: 26rem;
+    background: linear-gradient(180deg, #2e2117 0%, #150e0a 18%, #7a3412 50%, #e07a2e 66%, #5a3a2a 84%, #1f2a44 100%);
   }
-  .plasma {
+  .capsule-lane { position: absolute; inset: 0; display: flex; justify-content: center; }
+  .capsule {
     position: absolute;
-    left: 50%;
-    top: 55%;
-    width: 3px;
-    height: 45%;
-    transform: translate(-50%, -50%);
-    background: linear-gradient(180deg, transparent, #fff3e0, #e07a2e, transparent);
-    box-shadow: 0 0 24px 8px rgb(224 122 46 / 0.5);
+    top: calc(var(--cy, 0.5) * 80%);
+    transform: translateY(-50%);
+    display: grid;
+    justify-items: center;
+    filter: drop-shadow(0 6px 16px rgb(224 122 46 / 0.8));
+  }
+  .trail {
+    position: absolute;
+    bottom: 34px;
+    width: 4px;
+    height: 34vh;
     border-radius: 2px;
+    background: linear-gradient(180deg, transparent, rgb(255 230 200 / 0.4), #fff3e0);
+    box-shadow: 0 0 22px 6px rgb(224 122 46 / 0.55);
+    animation: flicker 0.18s steps(2) infinite;
   }
+  @keyframes flicker { 50% { opacity: 0.75; } }
 
-  /* ---------- 04 Landed ---------- */
-  .landing {
-    background: linear-gradient(180deg, #1f2a44 0%, #2b2f4f 30%, #5a3a2a 62%, #3b2a1e 75%, #17120d 100%);
-  }
+  /* ---------- 05 Landed ---------- */
+  .landing { background: linear-gradient(180deg, #1f2a44 0%, #2b2f4f 30%, #5a3a2a 62%, #3b2a1e 75%, #17120d 100%); }
   .moon {
     position: absolute;
     right: 12%;
@@ -475,23 +674,72 @@ const now = [
     box-shadow: 0 0 40px rgb(237 230 214 / 0.25);
     opacity: 0.85;
   }
-  @media (max-width: 720px) { .moon { top: 2rem; right: 1.5rem; width: 2.75rem; } .landing .chapter { padding-top: 7rem; } }
   .coast { position: absolute; left: 0; bottom: 0; width: 100%; height: 28%; z-index: 1; }
-  .landing .chapter { padding-bottom: 12rem; }
+  .sea { animation: shimmer 6s ease-in-out infinite; }
+  @keyframes shimmer { 50% { opacity: 0.6; } }
+  .landing .chapter { padding-bottom: 13rem; }
+  .landing .entry { max-width: 48rem; }
   .lit { border-color: rgb(224 122 46 / 0.5); }
   .lit::before, .lit::after { border-color: var(--spice); }
+  @media (max-width: 720px) {
+    .hero { padding-bottom: 8rem; }
+    .dunes { height: 16%; }
+    .sun { bottom: 9%; right: -2rem; opacity: 0.5; }
+    .moon { top: 2rem; right: 1.5rem; width: 2.75rem; }
+    .landing .chapter { padding-top: 7rem; }
+  }
 
-  /* ---------- 05 Now ---------- */
-  .now { background: #17120d; }
-  .nodes {
+  /* ---------- 06 Mission log ---------- */
+  .missions { background: #17120d; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 680px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    position: relative;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1px;
-    background: rgb(217 185 138 / 0.25);
-    border: 1px solid rgb(217 185 138 / 0.25);
-    list-style: none;
-    padding: 0;
-    margin: 0 0 3rem;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 1.5rem;
+    border: 1px solid rgb(217 185 138 / 0.22);
+    background: linear-gradient(180deg, rgb(40 30 20 / 0.6), rgb(23 18 13 / 0.6));
+    transition: border-color 0.3s ease, transform 0.3s ease, background 0.3s ease, opacity 0.9s ease;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 14px;
+    height: 14px;
+    border-top: 2px solid var(--spice);
+    border-left: 2px solid var(--spice);
+  }
+  .card:hover { border-color: var(--spice); background: rgb(48 34 22 / 0.7); }
+  .k { font-family: var(--font-ui); font-weight: 600; font-size: 2.2rem; line-height: 1; color: var(--spice); }
+  .u { color: var(--hud); }
+  .card h3 { font-size: 1.05rem; letter-spacing: 0.08em; margin: 0.8rem 0 0.2rem; color: var(--bone); }
+  .card p { margin: 0; font-size: 0.95rem; color: var(--bone-dim); }
+  .fine { margin-top: 2rem; font-size: 0.8rem; color: var(--bone-dim); }
+
+  /* ---------- 07 Flight rules ---------- */
+  .rules { background: linear-gradient(180deg, #17120d, #141b2d); }
+  .rule-list {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: 1fr; gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+  }
+  @media (min-width: 800px) { .rule-list { grid-template-columns: repeat(4, 1fr); } }
+  .rule-list li { background: #141a28; padding: 1.75rem 1.5rem; }
+  .n { font-family: var(--font-title); font-size: 1.6rem; color: var(--spice); }
+  .rule-list h3 { font-size: 1rem; letter-spacing: 0.1em; margin: 0.6rem 0 0.4rem; color: var(--bone); }
+  .rule-list p { margin: 0; font-size: 0.95rem; color: var(--bone-dim); }
+
+  /* ---------- 08 Now ---------- */
+  .now { background: linear-gradient(180deg, #141b2d, #17120d 40%); }
+  .nodes {
+    display: grid; grid-template-columns: 1fr; gap: 1px;
+    background: rgb(217 185 138 / 0.25); border: 1px solid rgb(217 185 138 / 0.25);
+    list-style: none; padding: 0; margin: 0 0 3rem;
   }
   @media (min-width: 800px) { .nodes { grid-template-columns: repeat(3, 1fr); } }
   .node { background: #17120d; display: grid; gap: 0.4rem; padding: 1.5rem; align-content: start; }
@@ -501,7 +749,13 @@ const now = [
   .offline .diamond { border-color: var(--dune); }
   .offline .status { color: var(--dune); }
   .beacon { max-width: 40rem; background: rgb(40 30 20 / 0.55); }
-  .beacon p { margin: 0.5rem 0 0; }
+  .beacon p { margin: 0.5rem 0 0; font-size: 1.1rem; }
   .links { display: flex; gap: 1.5rem; }
-  .links a { font-family: var(--font-ui); font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; }
+  .links a { font-family: var(--font-ui); font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; font-size: 1rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-speed] { transform: none; }
+    .planet { transform: translateX(-50%); }
+    .shooting, .dust { display: none; }
+  }
 </style>
