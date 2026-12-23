@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Armando Vila · Platform &amp; SRE Engineer</title>
+  <meta name="description" content="Armando Vila, Platform and SRE engineer. Kubernetes, GitOps, Azure and disaster recovery, told as a strategy game about real incidents.">
+  <meta name="theme-color" content="#0e1320">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://mandiequalsnull.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mandiequalsnull.github.io/">
+  <meta property="og:title" content="Armando Vila · Platform & SRE Engineer">
+  <meta property="og:description" content="8 Kubernetes clusters, a 33-minute RTO proven in production, 134 merged PRs. Play the game or read it as a page.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/cinzel-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/rajdhani-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="modulepreload" href="js/main.js">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#dossier">Skip to the plain-text version</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="g-emblem" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z"/><path d="M5.5 13.5c2.5-2.6 4.6-2.6 6.5-.8s4 1.8 6.5-.7"/><circle cx="12" cy="8.6" r="1.6"/></symbol>
+    <symbol id="g-citadel" viewBox="0 0 24 24"><path d="M4 21V10l2-2 2 2v3h2V6l2-3 2 3v7h2v-3l2-2 2 2v11Z"/><path d="M10.5 21v-4h3v4"/></symbol>
+    <symbol id="g-crystal" viewBox="0 0 24 24"><path d="M12 2 17 9 12 22 7 9Z"/><path d="M7 9h10M12 2v20"/><path d="M4 15l2-1M20 15l-2-1"/></symbol>
+    <symbol id="g-forge" viewBox="0 0 24 24"><path d="M3.5 9h11c0 2.5 2 3.5 5.5 3.5V14c-3 0-5 .8-6 2.5V19h3v2H7v-2h3v-2.5C9 14.5 6.5 13 3.5 13Z"/><path d="M16.5 2.5l1 2.5M21 4.5 19 6.5M13.5 4.5 15 6.5"/></symbol>
+    <symbol id="g-bridge" viewBox="0 0 24 24"><path d="M2 16h20M2 11h20M4 11v9M20 11v9"/><path d="M4 16c2.5-4 13.5-4 16 0"/><path d="M8 11V8M16 11V8"/></symbol>
+    <symbol id="g-vault" viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7Z"/><circle cx="12" cy="10.5" r="2.2"/><path d="M12 12.7v3.8"/></symbol>
+    <symbol id="g-derrick" viewBox="0 0 24 24"><path d="M8 21 11.2 6h1.6L16 21M9.4 15h5.2M10.4 10.5h3.2M5 21h14"/><path d="M12 5c-1.4-1-1-2.4 0-3.5.4 1.2 1.6 1.6 1 3"/></symbol>
+    <symbol id="g-tower" viewBox="0 0 24 24"><path d="M9 21l1-11h4l1 11M7 21h10M8.5 10h7L12 4Z"/><path d="M3 7.5C5.5 5.5 7 5 8.5 5M21 7.5C18.5 5.5 17 5 15.5 5"/></symbol>
+    <symbol id="g-gates" viewBox="0 0 24 24"><path d="M3 21V8l3-3 3 3v13M15 21V8l3-3 3 3v13"/><path d="M9 11c1.5-2 4.5-2 6 0"/><path d="M2 21h20"/></symbol>
+    <symbol id="g-spiral" viewBox="0 0 24 24"><path d="M12 12c0-1.2 1.6-1.6 2.3-.6 1 1.4-.4 3.4-2.3 3.4-2.6 0-4-2.8-2.8-5 1.6-3 6-3.4 8-.8 2.6 3.2.6 8.6-4.2 9.2"/><path d="M2 9h4M1.5 13h4M3 17h3.5"/></symbol>
+    <symbol id="g-beacon" viewBox="0 0 24 24"><path d="M9 21l1.5-12h3L15 21M7 21h10M10 9h4"/><path d="M12 6.5V2M7 4.5 9 6M17 4.5 15 6M5 9h2.5M19 9h-2.5"/></symbol>
+    <symbol id="g-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5l2 7-2 7-2-7Z"/><path d="M4.5 12h3M16.5 12h3"/></symbol>
+    <symbol id="u-legion" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5Z"/><path d="M12 7.5l3.5 2v4L12 15.5 8.5 13.5v-4Z"/></symbol>
+    <symbol id="u-sync" viewBox="0 0 24 24"><path d="M19 9A7.5 7.5 0 0 0 5.5 7.5M5 15a7.5 7.5 0 0 0 13.5 1.5"/><path d="M5 3.5V8h4.5M19 20.5V16h-4.5"/></symbol>
+    <symbol id="u-terra" viewBox="0 0 24 24"><path d="M2 18l6.5-10 4 6 3-4.5L22 18Z"/><path d="M2 21.5h20M7 21.5V18M12 21.5V18M17 21.5V18"/><circle cx="18" cy="4.5" r="2"/></symbol>
+    <symbol id="u-keys" viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4.5"/><circle cx="7.5" cy="12" r="1.3"/><path d="M12 12h10M18.5 12v3.5M21.2 12v2.5"/></symbol>
+    <symbol id="u-tide" viewBox="0 0 24 24"><path d="M12 2.5c3.5 4.2 6 7.6 6 10.8a6 6 0 0 1-12 0c0-3.2 2.5-6.6 6-10.8Z"/><path d="M7.5 14c1.5-1 3-1 4.5 0s3 1 4.5 0"/></symbol>
+    <symbol id="u-watch" viewBox="0 0 24 24"><path d="M2 12c2.8-4.5 6.3-6.5 10-6.5S19.2 7.5 22 12c-2.8 4.5-6.3 6.5-10 6.5S4.8 16.5 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="u-smiths" viewBox="0 0 24 24"><path d="M7 6.5 2.5 12 7 17.5M17 6.5l4.5 5.5-4.5 5.5"/><path d="M14 4l-4 16"/></symbol>
+    <symbol id="u-sky" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M7 11l10-5M7 13l10 5M19 7.2v9.6"/></symbol>
+    <symbol id="i-ember" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.8 1 2.8 2.3 3.3C11 8 11.2 5 12 2Z"/></symbol>
+    <symbol id="i-renown" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7Z"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 5 4.5 6 4.5 9.5s-4.5 4.5-4.5 9.5M16.5 2.5c0 5-4.5 6-4.5 9.5s4.5 4.5 4.5 9.5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3M5 4h12l-2.5 4L17 12H5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path d="M16 9l6 6M22 9l-6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-swords" viewBox="0 0 24 24"><path d="M3 3l12.5 12.5M21 3 8.5 15.5"/><path d="M13 17.5l3.5 3.5 1.5-1.5M11 17.5 7.5 21 6 19.5M17 13l3.5 3.5-1.5 1.5M7 13l-3.5 3.5L5 18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4.5C6 3.5 9 3.5 12 5.5c3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1Z"/><path d="M12 5.5V20"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M4 16l8-6.5 8 6.5"/></symbol>
+    <symbol id="i-march" viewBox="0 0 24 24"><path d="M4 19c3-6 8-1 12-8"/><path d="M12 6h6v6"/><circle cx="4" cy="19" r="1.6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
+  </defs>
+</svg>
+
+<!-- Campaign (needs JS). The dossier below is the readable source of truth. -->
+<div id="app" class="app" data-view="title" hidden>
+  <div class="map-wrap" id="map-wrap">
+    <svg id="map" class="map" role="group" aria-label="Campaign map" tabindex="-1"></svg>
+    <canvas id="wind" class="wind" aria-hidden="true"></canvas>
+    <div class="map-vignette" aria-hidden="true"></div>
+  </div>
+
+  <header class="topbar hud-frame" id="topbar">
+    <a class="brand" href="#dossier" aria-label="Armando Vila, read as a page">
+      <svg class="ico ico-lg"><use href="#g-emblem"/></svg>
+      <span class="brand-text"><span class="brand-name">Armando Vila</span><span class="brand-role">Platform &amp; SRE Engineer</span></span>
+    </a>
+    <ul class="resources" aria-label="Campaign status">
+      <li class="res" title="Turn"><svg class="ico"><use href="#i-turn"/></svg><span class="res-label">Turn</span><b id="r-turn">1</b></li>
+      <li class="res res-ember" title="Credits: earned each turn, spent on extra moves and training"><svg class="ico"><use href="#i-ember"/></svg><span class="res-label">Credits</span><b id="r-credits">0</b><small id="r-income"></small></li>
+      <li class="res res-renown" title="Score"><svg class="ico"><use href="#i-renown"/></svg><span class="res-label">Score</span><b id="r-score">0</b></li>
+      <li class="res" title="Problems solved"><svg class="ico"><use href="#i-flag"/></svg><span class="res-label">Solved</span><b id="r-regions">0/8</b></li>
+    </ul>
+    <nav class="top-actions" aria-label="Campaign menu">
+      <button class="icon-btn" id="btn-objectives" aria-expanded="false" aria-controls="objectives" title="Objectives (O)"><svg class="ico"><use href="#i-target"/></svg><span class="btn-label">Objectives</span></button>
+      <a class="icon-btn" href="#dossier" id="btn-dossier" title="Read as a page (D)"><svg class="ico"><use href="#i-book"/></svg><span class="btn-label">Read</span></a>
+      <button class="icon-btn" id="btn-sound" aria-pressed="false" title="Sound (S)"><svg class="ico"><use href="#i-mute"/></svg><span class="btn-label">Sound</span></button>
+      <button class="icon-btn" id="btn-menu" aria-haspopup="dialog" title="Menu"><svg class="ico"><use href="#i-menu"/></svg><span class="btn-label">Menu</span></button>
+    </nav>
+  </header>
+
+  <aside class="objectives hud-frame" id="objectives" aria-label="Objectives" hidden></aside>
+
+  <div class="advisor hud-frame" id="advisor" role="status" aria-live="polite" hidden></div>
+
+  <div class="map-tools" aria-label="Map controls">
+    <button class="icon-btn" id="zoom-in" title="Zoom in (+)"><svg class="ico"><use href="#i-plus"/></svg><span class="sr-only">Zoom in</span></button>
+    <button class="icon-btn" id="zoom-out" title="Zoom out (-)"><svg class="ico"><use href="#i-minus"/></svg><span class="sr-only">Zoom out</span></button>
+    <button class="icon-btn" id="zoom-army" title="Center on your banner (C)"><svg class="ico"><use href="#i-focus"/></svg><span class="sr-only">Center on your banner</span></button>
+  </div>
+
+  <footer class="dock">
+    <div class="army-bar hud-frame" id="army-bar" aria-label="Your army"></div>
+    <div class="turn-box">
+      <svg class="minimap hud-frame" id="minimap" aria-hidden="true"></svg>
+      <button class="end-turn" id="end-turn" title="End turn (E)">
+        <span class="end-turn-ring" aria-hidden="true"></span>
+        <svg class="ico"><use href="#i-turn"/></svg>
+        <span class="end-turn-label">End turn</span>
+        <span class="mp" id="mp-pips" aria-label="Movement left"></span>
+      </button>
+    </div>
+  </footer>
+
+  <aside class="panel hud-frame" id="panel" aria-labelledby="panel-title" hidden></aside>
+
+  <div class="modal" id="battle" role="dialog" aria-modal="true" aria-labelledby="battle-title" hidden></div>
+  <div class="modal" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden></div>
+
+  <div class="turn-banner" id="turn-banner" aria-hidden="true"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <section class="title-screen" id="title-screen" aria-labelledby="title-name">
+    <canvas class="title-sand" id="title-sand" aria-hidden="true"></canvas>
+    <svg class="title-dunes" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1320"/><stop offset=".55" stop-color="#1f2a44"/><stop offset=".85" stop-color="#6b3b3a"/><stop offset="1" stop-color="#c9733a"/></linearGradient>
+        <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3c"/><stop offset="1" stop-color="#3a2632"/></linearGradient>
+        <linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a36"/><stop offset="1" stop-color="#1c1a2a"/></linearGradient>
+        <linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2232"/><stop offset="1" stop-color="#0e1320"/></linearGradient>
+      </defs>
+      <rect width="1600" height="600" fill="url(#sky)"/>
+      <circle class="sun" cx="1080" cy="430" r="120" fill="#e07a2e" opacity=".85"/>
+      <circle cx="1240" cy="150" r="26" fill="#edd9b5" opacity=".75"/>
+      <g class="dune-layer l1"><path fill="url(#d1)" d="M0 430C180 380 300 400 460 420S760 360 920 380s300 70 420 40 220-40 260-30V600H0Z"/></g>
+      <g class="dune-layer l2"><path fill="url(#d2)" d="M0 480c140-50 320-30 470 0s330-70 520-40 300 80 420 50 150-30 190-20V600H0Z"/></g>
+      <g class="dune-layer l3"><path fill="url(#d3)" d="M0 540c200-40 380-30 560 0s360-50 560-30 330 50 480 20V600H0Z"/></g>
+    </svg>
+    <div class="title-inner">
+      <p class="kicker">A strategy game about real incidents</p>
+      <h1 class="title-name" id="title-name">Armando Vila</h1>
+      <p class="title-role">Platform &amp; Site Reliability Engineer</p>
+      <p class="title-pitch">I build the platforms production runs on, and I lead the work that proves they hold up.</p>
+      <ul class="title-stats" aria-label="Highlights">
+        <li><b>33 min</b><span>RTO, 45-min target</span></li>
+        <li><b>11/11</b><span>DR scenarios passed</span></li>
+        <li><b>8</b><span>Kubernetes clusters</span></li>
+        <li><b>134</b><span>merged PRs, 16 repos</span></li>
+      </ul>
+      <div class="title-actions">
+        <button class="btn btn-primary" id="btn-begin"><svg class="ico"><use href="#i-swords"/></svg><span>Begin campaign</span></button>
+        <button class="btn" id="btn-continue" hidden><svg class="ico"><use href="#i-march"/></svg><span>Continue</span></button>
+        <a class="btn btn-ghost" href="#dossier"><svg class="ico"><use href="#i-book"/></svg><span>Just read it</span></a>
+      </div>
+      <p class="title-hint">Move across the map, then send the right skills into battle against 8 real problems I solved. About 5 minutes. Works with mouse, keyboard and touch.</p>
+    </div>
+  </section>
+
+  <p class="sr-only" id="live" aria-live="assertive"></p>
+</div>
+
+<!-- Dossier: plain, readable version of everything. Works without JavaScript. -->
+<main id="dossier" class="dossier" tabindex="-1">
+  <header class="dossier-head">
+    <div class="dossier-bar">
+      <a class="brand" href="#dossier"><svg class="ico ico-lg" aria-hidden="true"><use href="#g-emblem"/></svg><span class="brand-text"><span class="brand-name">Armando Vila</span><span class="brand-role">Platform &amp; SRE Engineer</span></span></a>
+      <a class="btn btn-small js-only" href="#map"><svg class="ico" aria-hidden="true"><use href="#i-swords"/></svg><span>Play the game</span></a>
+    </div>
+    <nav class="dossier-nav" aria-label="Dossier sections">
+      <a href="#profile">Profile</a><a href="#platform">Platform</a><a href="#dr">Disaster recovery</a><a href="#storage">Storage outage</a><a href="#postgres">Database incident</a><a href="#security">Security</a><a href="#observability">Observability</a><a href="#scale">Load &amp; scale</a><a href="#change">Change safety</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="entry entry-profile" id="profile" data-province="keep" aria-labelledby="profile-h">
+    <header class="entry-head">
+      <p class="kicker">Profile</p>
+      <h2 id="profile-h">Armando Vila</h2>
+      <p class="lede">Platform and SRE engineer. I took a multi-tenant supply-chain SaaS from bare Nutanix hosts to a production hybrid-cloud platform in six months: 8 on-prem Kubernetes clusters, an Azure failover region, 118 production tenants, and disaster recovery proven in production with a 33-minute RTO. Before that: space systems at Northrop Grumman and Lockheed Martin, and healthcare at Optum.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Kubernetes clusters</dt><dd>8</dd></div>
+      <div><dt>Production tenants</dt><dd>118</dd></div>
+      <div><dt>RTO in production</dt><dd>33 min</dd></div>
+      <div><dt>DR scenarios passed</dt><dd>11/11</dd></div>
+      <div><dt>Merged PRs in 6 months</dt><dd>134</dd></div>
+    </dl>
+    <div class="entry-body">
+      <p>I own cluster lifecycle, GitOps, identity, data replication, observability and incidents. I turn messy situations into runbooks and tools, measure everything, and write reports executives can act on.</p>
+      <p><strong>Based in:</strong> San Juan, Puerto Rico. Open to relocation or remote.</p>
+    </div>
+    <h3 class="sub-h">Service record</h3>
+    <ol class="record">
+      <li><span class="when">2026 to now</span><b>Cencora</b> · Platform &amp; SRE Engineer · Puerto Rico<p>Built and run the on-prem Kubernetes platform for a multi-tenant supply-chain SaaS, with Azure AKS as the failover region. Led its first production disaster recovery test.</p></li>
+      <li><span class="when">2025 to 2026</span><b>Lockheed Martin Space</b> · Principal DevSecOps Engineer · Denver<p>Workloads on AWS (EC2, ECS) and Kubernetes across regions, provisioned with Terraform and Ansible, with security built into the pipeline.</p></li>
+      <li><span class="when">2023 to 2026</span><b>Northrop Grumman</b> · DevOps / Cloud Engineer II, then Principal Software / DevSecOps Engineer · Melbourne FL, Denver<p>Went from engineer to principal in about a year. Set the team's DevOps standards, built the pipelines from commit to production, and led Kubernetes deployments of multi-tier systems with Helm and Ansible: MongoDB, Kafka, Zookeeper and a geospatial map server stack.</p></li>
+      <li><span class="when">2020 to 2023</span><b>Optum</b> · Software Engineer · Eden Prairie, Minnesota<p>On-call for customer data platforms. Automated the work nobody wanted to do by hand, like a Python job on Kubernetes that found, checked and renewed every customer Kafka certificate before it could expire.</p></li>
+      <li><span class="when">2018 to 2020</span><b>Iowa State University</b> · B.S. Software Engineering · Ames, Iowa<p>Student web developer, plus a summer at Buildertrend shipping a mobile form builder on iOS and Android that raised app usage by 10%.</p></li>
+    </ol>
+    <h3 class="sub-h">How I run platforms</h3>
+    <ul class="rules">
+      <li><b>Own it end to end.</b> From the first cluster to the executive report. If it breaks at 2 a.m., it is mine.</li>
+      <li><b>Turn chaos into tooling.</b> Every war room ends with a runbook, a script or a guardrail, so it does not happen the same way twice.</li>
+      <li><b>Prove it in production.</b> A DR plan nobody has run is a guess. We ran ours with live users.</li>
+      <li><b>Measure everything.</b> RTO, p95, error rates, approvals. If I say it worked, there is a number behind it.</li>
+    </ul>
+  </section>
+
+  <section class="entry" id="platform" data-province="forge" aria-labelledby="platform-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 01 · Platform engineering</p>
+      <h2 id="platform-h">An on-prem Kubernetes platform from zero in six months</h2>
+      <p class="lede">The platform a multi-tenant SaaS runs on, with every cluster declared in Git.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>NKP clusters, active/active pairs</dt><dd>8</dd></div>
+      <div><dt>Merged PRs</dt><dd>134</dd></div>
+      <div><dt>Repositories</dt><dd>16</dd></div>
+    </dl>
+    <ul class="points">
+      <li>Built 8 Nutanix NKP clusters in active/active pairs, declared in Git with Cluster API and Flux.</li>
+      <li>New clusters reach production with autoscaling, workload identity, monitoring and security on day 0.</li>
+      <li>Created the GitOps operating model and its 3 platform repositories.</li>
+      <li>Shipped 134 merged PRs across 16 repositories in 6 months, gated by CI manifest-contract checks and reconciliation health checks.</li>
+    </ul>
+    <p class="tags">NKP · Cluster API · Flux · Helm · Kustomize · GitHub Actions</p>
+  </section>
+
+  <section class="entry" id="dr" data-province="gates" aria-labelledby="dr-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 02 · Disaster recovery</p>
+      <h2 id="dr-h">Disaster recovery, proven in production</h2>
+      <p class="lede">Led the production DR test: on-prem Kubernetes to Azure and back, with live users on the platform.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Azure serving prod (45-min target)</dt><dd>33 min</dd></div>
+      <div><dt>Scenarios passed</dt><dd>11/11</dd></div>
+      <div><dt>Failback</dt><dd>23 min</dd></div>
+      <div><dt>5xx over 1,733 live requests</dt><dd>0.92%</dd></div>
+    </dl>
+    <ul class="points">
+      <li>Azure was serving production in 33 minutes against a 45-minute RTO target. Failback took 23 minutes.</li>
+      <li>Built the failback data carry-back (Python, PostgreSQL) that returns writes made on Azure to on-prem. Validated on 130 tenant databases, then recovered 26 of 26 production user changes with 0 conflicts on the first run.</li>
+      <li>Built the DR operator toolkit (Bash): GO/NO-GO precheck, live status board for 18 stakeholders, dry-run and typed confirmation on every prod change, automatic RTO/RPO evidence.</li>
+      <li>Delivered a 21-page executive report the same day.</li>
+    </ul>
+    <p class="tags">Azure · AKS · Front Door · PostgreSQL · Python · Bash</p>
+  </section>
+
+  <section class="entry" id="storage" data-province="flats" aria-labelledby="storage-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 03 · Incident response</p>
+      <h2 id="storage-h">A fleet-wide storage outage, traced to the network</h2>
+      <p class="lede">Storage failed across every cluster at once. The cause sat in the network path, not in Kubernetes.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Root cause</dt><dd class="dd-text">Firewall drops of iSCSI</dd></div>
+      <div><dt>Follow-ups shipped</dt><dd class="dd-text">CoreDNS PDBs, read-only RBAC</dd></div>
+    </dl>
+    <ul class="points">
+      <li>Restored production after a fleet-wide storage outage by tracing it to firewall drops of iSCSI traffic to Nutanix storage.</li>
+      <li>Wrote the blameless postmortem.</li>
+      <li>Shipped fleet-wide CoreDNS PodDisruptionBudgets and read-only ops RBAC.</li>
+    </ul>
+    <p class="tags">Networking · iSCSI · Kubernetes · Postmortems</p>
+  </section>
+
+  <section class="entry" id="postgres" data-province="wells" aria-labelledby="postgres-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 04 · Database incident</p>
+      <h2 id="postgres-h">46 hours of database CPU saturation</h2>
+      <p class="lede">Logical replication slots re-decoding WAL pinned PostgreSQL CPU and slowed the whole API.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Hours of saturation</dt><dd>46</dd></div>
+      <div><dt>Replication slots</dt><dd>130</dd></div>
+      <div><dt>WAL re-decoded</dt><dd>~500 GB</dd></div>
+      <div><dt>API latency</dt><dd>250 ms → 1.5 s</dd></div>
+    </dl>
+    <ul class="points">
+      <li>Diagnosed the cause: 130 logical replication slots re-decoding about 500 GB of WAL.</li>
+      <li>API latency had risen from about 250 ms to 1.5 s.</li>
+      <li>Led the war-room analysis through recovery.</li>
+    </ul>
+    <p class="tags">PostgreSQL · Logical replication · WAL · Incident command</p>
+  </section>
+
+  <section class="entry" id="security" data-province="vault" aria-labelledby="security-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 05 · Security &amp; identity</p>
+      <h2 id="security-h">Removing long-lived credentials</h2>
+      <p class="lede">Stored secrets and static tokens replaced with scoped identities.</p>
+    </header>
+    <ul class="points">
+      <li>Flux authenticates to Git through a GitHub App.</li>
+      <li>Key Vault + External Secrets with Workload Identity.</li>
+      <li>An OIDC release identity locked to <code>v*</code> tags.</li>
+      <li>A private registry supply chain with scoped read-only pulls.</li>
+      <li>Rolled out endpoint detection, vulnerability scanning and the SIEM log pipeline on every node, and run the CDN and WAF in front of on-prem and Azure.</li>
+    </ul>
+    <p class="tags">Key Vault · External Secrets · Workload Identity · OIDC · Entra ID / PIM</p>
+  </section>
+
+  <section class="entry" id="observability" data-province="ridge" aria-labelledby="observability-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 06 · Observability</p>
+      <h2 id="observability-h">Fixing what nobody was watching</h2>
+      <p class="lede">Broken collectors and production alerts routed to no one.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Collectors fixed</dt><dd>80</dd></div>
+      <div><dt>Prod DB alerts routed to nobody</dt><dd>15/17</dd></div>
+      <div><dt>New DB monitored within</dt><dd>15 min</dd></div>
+      <div><dt>Network devices on SNMPv3</dt><dd>13+</dd></div>
+    </dl>
+    <ul class="points">
+      <li>Fixed 80 failing PostgreSQL collectors caused by an unpinned transitive dependency.</li>
+      <li>Found 15 of 17 production database alerts routed to nobody and rebuilt the routing.</li>
+      <li>Added tenant auto-discovery so new databases are monitored within 15 minutes.</li>
+      <li>Rolled out New Relic, CrowdStrike, Qualys and Cohesity fleet-wide via GitOps, and built SNMPv3 monitoring for 13+ network devices.</li>
+    </ul>
+    <p class="tags">New Relic · NRQL · Prometheus · Grafana · SNMPv3</p>
+  </section>
+
+  <section class="entry" id="scale" data-province="storm" aria-labelledby="scale-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 07 · Load &amp; scale</p>
+      <h2 id="scale-h">A load test with eyes on everything</h2>
+      <p class="lede">Ran observability for a production load test and fixed the scaling limits it exposed.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Users</dt><dd>126</dd></div>
+      <div><dt>Requests</dt><dd>~698k</dd></div>
+      <div><dt>p95 latency</dt><dd>&lt; 40 ms</dd></div>
+      <div><dt>Gateway 5xx</dt><dd>0</dd></div>
+    </dl>
+    <ul class="points">
+      <li>126 users, about 698k requests, p95 under 40 ms, 0 gateway 5xx.</li>
+      <li>Found the HPA and node-capacity ceilings and resized API autoscaling.</li>
+    </ul>
+    <p class="tags">HPA · Cluster autoscaler · Load testing · Capacity</p>
+  </section>
+
+  <section class="entry" id="change" data-province="narrows" aria-labelledby="change-h">
+    <header class="entry-head">
+      <p class="kicker">Case file 08 · Change safety</p>
+      <h2 id="change-h">Stopping a bad plan, then fixing the process</h2>
+      <p class="lede">Caught a Terraform plan that would have replaced every hub VNet peering, then measured how changes reach production.</p>
+    </header>
+    <dl class="stats">
+      <div><dt>Hub peerings saved</dt><dd>8</dd></div>
+      <div><dt>Destroys on apply</dt><dd>0</dd></div>
+      <div><dt>Prod promotions with zero approvals</dt><dd>18/24</dd></div>
+      <div><dt>Overlays made prod-sized</dt><dd>71</dd></div>
+    </dl>
+    <ul class="points">
+      <li>Caught a Terraform plan that would have replaced all 8 hub VNet peerings (Azure Policy tag drift). Fixed the drift and applied with 0 destroys.</li>
+      <li>Audited release discipline with data: 18 of 24 prod promotions had zero approvals.</li>
+      <li>Proposed an environment contract and made stage a prod-sized replica across 71 overlays.</li>
+    </ul>
+    <p class="tags">Terraform · Azure Policy · Release process</p>
+  </section>
+
+  <section class="entry entry-skills" id="skills" aria-labelledby="skills-h">
+    <header class="entry-head">
+      <p class="kicker">Toolbox</p>
+      <h2 id="skills-h">Skills</h2>
+      <p class="lede">In the game, each skill is a squad you send into battle.</p>
+    </header>
+    <div class="roster">
+      <div class="roster-unit" data-unit="legion"><h3>Kubernetes</h3><p>NKP / Cluster API, AKS, HPA / cluster autoscaler, RBAC, Traefik, Dex / OIDC, Helm</p></div>
+      <div class="roster-unit" data-unit="sync"><h3>GitOps</h3><p>Flux CD, Argo CD, Kustomize, GitHub Actions, GitLab CI, Jenkins, Docker</p></div>
+      <div class="roster-unit" data-unit="terra"><h3>Terraform &amp; cloud</h3><p>Terraform, Ansible, Azure Policy, AWS (EC2, ECS)</p></div>
+      <div class="roster-unit" data-unit="keys"><h3>Security</h3><p>Key Vault, External Secrets, Workload Identity, Entra ID / PIM, OIDC</p></div>
+      <div class="roster-unit" data-unit="tide"><h3>Databases</h3><p>PostgreSQL 18 (logical replication, WAL), Redis Sentinel, Databricks, Cohesity, RTO/RPO design, Kafka, MongoDB</p></div>
+      <div class="roster-unit" data-unit="watch"><h3>Monitoring</h3><p>New Relic (NRQL, alerts, workflows), Prometheus, Grafana, SNMPv3, CrowdStrike, Qualys</p></div>
+      <div class="roster-unit" data-unit="smiths"><h3>Scripting</h3><p>Python, Bash, SQL</p></div>
+      <div class="roster-unit" data-unit="sky"><h3>Networking</h3><p>Azure Front Door, App Gateway, Private Link, ExpressRoute</p></div>
+    </div>
+  </section>
+
+  <section class="entry" id="projects" data-province="frontier" aria-labelledby="projects-h">
+    <header class="entry-head">
+      <p class="kicker">The workshop</p>
+      <h2 id="projects-h">Projects</h2>
+      <p class="lede">My day-job work is private, so I'm building in public here.</p>
+    </header>
+    <div class="cards">
+      <article class="card">
+        <h3>This site</h3>
+        <p>Online. A strategy game built from scratch: a procedural desert map rendered in a Web Worker, an SVG map with pan, zoom and pinch, a turn-based campaign and real-time battles on canvas, with unit tests for the rules. No framework, no tracking, no build step.</p>
+        <p class="tags">JavaScript · SVG · Canvas · Web Workers · GitHub Actions</p>
+        <p><a href="https://github.com/mandiequalsnull/mandiequalsnull.github.io">See the code on GitHub</a></p>
+      </article>
+      <article class="card card-planned">
+        <h3>Homelab DR drill</h3>
+        <p>Next. Two Kubernetes clusters, GitOps, and a scripted failover that measures its own RTO and RPO.</p>
+      </article>
+      <article class="card card-planned">
+        <h3>A desert rogue-lite</h3>
+        <p>Next. Learning game dev in Godot. Small scope, original world.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="entry entry-contact" id="contact" data-province="beacon" aria-labelledby="contact-h">
+    <header class="entry-head">
+      <p class="kicker">Get in touch</p>
+      <h2 id="contact-h">Contact</h2>
+      <p class="lede">Building something that has to stay up? Let's talk.</p>
+    </header>
+    <ul class="contact-links">
+      <li><a href="mailto:vilacolonarmando@gmail.com">Email · vilacolonarmando@gmail.com</a></li>
+      <li><a href="https://www.linkedin.com/in/armando-vila-a7b94a12a/" rel="me">LinkedIn</a></li>
+      <li><a href="https://github.com/mandiequalsnull" rel="me">GitHub</a></li>
+      <li><a href="https://github.com/mandiequalsnull/mandiequalsnull.github.io">This site's code</a></li>
+    </ul>
+  </section>
+
+  <footer class="dossier-foot">
+    <p>Details are generalized. No internal names, systems or data from any employer appear on this site.</p>
+    <p>© 2026 Armando Vila. Original world, names and art, built from scratch with no framework and no tracking. Fonts: Cinzel, Rajdhani and Inter under the <a href="assets/fonts/licenses/inter-OFL.txt">SIL Open Font License</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
